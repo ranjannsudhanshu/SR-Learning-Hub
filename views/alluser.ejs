@@ -1,13 +1,26 @@
 <%layout("/layout/adminBoiler.ejs")%>
-    <h5>Admin:- <%=adminUser.username%></h5>
     <div>
-        <ol>
+        <table>
+            
+            <thead><tr>
+                <th>Username</th>
+                <th>Mobile No</th>
+            </tr></thead>
+            <tbody>
+        
             <%for(user of stu){%>
-                <li><a href="/user/details/<%=user.id%>"><%=user.username%></a></li>
+                
+                 <tr>
+                        <th><a href="/user/details/<%=user.id%>"><%=user.username%></a></th>
+                        <th><a href="/user/details/<%=user.id%>"><%=user.mob%></a></th>
+                        
+                    </tr>
                 
                 
                 <%}%>
-        </ol>
-        <a href="/admin/student">Add Students</a>
+                </tbody>
+        
+        </table>
+        
     </div>
     
