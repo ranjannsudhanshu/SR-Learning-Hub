@@ -1,53 +1,49 @@
-# edu_star — SR Learning Hub Adaptation Workspace
+# SR Learning Hub — Development Adaptation
 
-This repository contains an existing education-platform codebase copied as a starting point and is being studied and adapted toward **SR Learning Hub**.
+<sub>Part of the SR CyberLabs software portfolio</sub>
 
-> **Source and license notice:** This is not being presented as an entirely original codebase. The original creator/source URL and applicable license terms still need to be confirmed and documented before redistribution or broader publication. The package metadata declares ISC, but a root LICENSE file was not present in the repository listing inspected for this update. Do not assume package metadata alone establishes the rights for every copied file.
+SR Learning Hub is an education-platform project being explored and adapted from an existing EduStar codebase. The goal is to develop it into an online learning platform for registered students, with a clear separation between student-facing learning features and administrative management.
 
-## Current technical indicators
+> **Source and license notice:** This repository was copied from an existing project. The original upstream repository URL, original author attribution, and applicable license terms have not yet been verified in this repository. This work is therefore presented as an adaptation—not as wholly original code. Confirm the source owner's permission and add the correct attribution and license before redistributing or deploying it.
 
-Based on the repository's current package metadata and top-level files:
+## Current repository snapshot
+
+The checked-in package manifest identifies this stack:
 
 - Node.js
-- Express
-- EJS and EJS-Mate templates
+- Express 5
+- EJS and EJS-Mate
 - MongoDB with Mongoose
 - Express sessions
-- Views and model directories
 
-The current repository also contains a tracked node_modules directory. It has deliberately not been removed in this documentation update. Once the project is backed up and dependencies are verified, remove generated dependency files from version control and rely on package-lock.json plus npm ci.
+The current manifest does not define a working start or test script. The repository also contains a `node_modules` directory; dependencies should normally be installed from the lockfile rather than committed as vendor files.
 
-## Local setup
+## Planned direction
 
-1. Install a supported Node.js LTS release.
-2. Clone this repository and open its folder.
-3. Install dependencies:
+The intended SR Learning Hub roadmap is:
 
-   ```bash
-   npm ci
-   ```
+1. Registered-student access and authentication.
+2. Admin-managed student accounts and learning content.
+3. Course and lesson organization.
+4. Student progress and learning history.
+5. Responsive student and admin interfaces.
+6. Server-side authorization and secure session handling.
 
-4. Review the source configuration and required environment variables before running the application. Do not commit real credentials or session secrets.
-5. Inspect package.json for the actual application start command. A start script is not currently defined in the package metadata.
+These are roadmap items, not claims that the features are already implemented.
 
-## Adaptation goals
+## Development principles
 
-- Replace the starter identity with SR Learning Hub branding only as the implementation is completed.
-- Review each existing page, route, model, and dependency before changing behavior.
-- Add student registration and authenticated student access only after authorization rules are tested.
-- Keep source attribution and license obligations visible.
-- Add automated tests and deployment documentation as the project matures.
+- Preserve upstream attribution and license obligations.
+- Do not commit credentials, session secrets, database URLs, or environment files.
+- Enforce authorization on the server, not only in the user interface.
+- Keep student records private and restrict access to each user's permitted data.
+- Add tests and CI checks as the application is brought under active development.
 
-## Quality and security
+## Project links
 
-- GitHub Actions checks JavaScript syntax on pushes and pull requests.
-- Dependabot is configured to check npm dependencies weekly.
-- Never commit database credentials, session secrets, private student data, or uploaded user records.
-- This codebase is under adaptation; do not treat it as a finished or production-ready learning platform.
-
-## Project ownership and attribution
-
-Repository maintained under the ranjannsudhanshu GitHub account. The underlying starter code was copied from another project; original author attribution and license verification remain outstanding.
+- GitHub: https://github.com/ranjannsudhanshu/edu_star
+- Portfolio identity: SR CyberLabs
 
 ---
-**Planned destination:** SR Learning Hub · **Project workspace:** edu_star
+
+*Maintained as a learning and adaptation project. Implementation status should be verified against the current source before use.*
