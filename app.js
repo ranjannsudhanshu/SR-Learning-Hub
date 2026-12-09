@@ -1,4 +1,6 @@
 
+require("dotenv").config();
+
 const express = require("express");
 const app = express();
 const port = process.env.PORT || 5000;
@@ -16,7 +18,7 @@ app.engine("ejs",engine);
 app.use(express.static(path.join(__dirname,"/public")))
 
 app.use(session({
-  secret: "1234",  // change this to a strong secret in real apps
+  secret: process.env.SESSION_SECRET,
   resave: false,
   saveUninitialized: false
 }));
@@ -56,7 +58,10 @@ function isUser(req, res, next) {
 
 
 async function main() {
-  await mongoose.connect('mongodb+srv://silintsarojkumar:Saroj%402811@cluster0.tiu0bwb.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0');
+  if (!process.env.MONGODB_URI) {
+    throw new Error("MONGODB_URI is missing. Configure it in your .env file.");
+  }
+  await mongoose.connect(process.env.MONGODB_URI);
   console.log("MongoDB connected");
 }
 
