@@ -16,7 +16,22 @@ The checked-in package manifest identifies this stack:
 - MongoDB with Mongoose
 - Express sessions
 
-The current manifest does not define a working start or test script. The repository also contains a `node_modules` directory; dependencies should normally be installed from the lockfile rather than committed as vendor files.
+The current manifest now defines `npm start` and `npm run dev`. The app requires `MONGODB_URI` and `SESSION_SECRET` in a local `.env` file. Copy `.env.example` to `.env`, fill in your own values, and never commit `.env`. The repository also contains a `node_modules` directory; dependencies should normally be installed from the lockfile rather than committed as vendor files.
+
+
+## Run locally (after confirming source permission)
+
+1. Install Node.js 18 or newer.
+2. In this folder, run:
+   ```cmd
+   copy .env.example .env
+   npm install
+   npm start
+   ```
+3. Edit `.env` and set a valid MongoDB connection string and a long random session secret before starting the server.
+4. Open `http://localhost:5000`.
+
+The MongoDB connection string that was previously embedded in `app.js` has been removed from the current version. **Rotate the exposed MongoDB database password/credentials immediately**; deleting the string from the latest file does not remove it from earlier Git history.
 
 ## Planned direction
 
