@@ -1,0 +1,23 @@
+<% if (stu) { %><% layout("/layout/studentLoginBoiler.ejs") %><% } else { %><% layout("/layout/boilerplate.ejs") %><% } %>
+<main class="enquiry-page">
+  <section class="enquiry-card">
+    <div class="enquiry-icon"><i class="fa-regular fa-comments"></i></div>
+    <span class="enquiry-eyebrow">SR LEARNING HUB SUPPORT</span>
+    <h1>Enquiry & Doubt Desk</h1>
+    <p class="enquiry-intro">Have a question about a lesson, account, or learning topic? Send us your doubt and our team can follow up.</p>
+
+    <% if (typeof errorMsg !== "undefined" && errorMsg) { %><div class="alert alert-danger"><%=errorMsg%></div><% } %>
+    <% if (enquirySent) { %>
+      <div class="alert alert-success"><strong>Enquiry submitted!</strong> Your message has been received. Thank you for contacting SR Learning Hub.</div>
+    <% } %>
+
+    <form method="POST" action="/enquiry" class="enquiry-form">
+      <div class="enquiry-field"><label for="name">Your name</label><input class="form-control" id="name" name="name" value="<%=stu ? stu.name : ''%>" maxlength="100" required></div>
+      <div class="enquiry-field"><label for="email">Email address</label><input class="form-control" id="email" type="email" name="email" value="<%=stu ? stu.email : ''%>" maxlength="160" required></div>
+      <div class="enquiry-field"><label for="topic">Enquiry topic</label><input class="form-control" id="topic" name="topic" placeholder="e.g. Python lesson doubt, login issue" maxlength="120" required></div>
+      <div class="enquiry-field"><label for="message">Describe your question or doubt</label><textarea class="form-control" id="message" name="message" rows="6" maxlength="5000" placeholder="Write your question in detail..." required></textarea></div>
+      <button type="submit" class="enquiry-submit">Submit enquiry <i class="fa-solid fa-arrow-right ms-2"></i></button>
+    </form>
+    <% if (!stu) { %><p class="enquiry-login-note"><a href="/">Back to Student Login</a></p><% } %>
+  </section>
+</main>
