@@ -12,6 +12,6 @@ yarn-debug.log*
 pnpm-debug.log*
 .DS_Store
 
-# Uploaded learning documents (keep user uploads out of Git)
-public/uploads/*
-!public/uploads/.gitkeep
+# Uploaded learning videos are stored locally and excluded from Git
+public/uploads/videos/*
+!public/uploads/videos/.gitkeep
