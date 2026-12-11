@@ -96,15 +96,13 @@ function isLoggedIn(req, res, next) {
 }
 
 function isAdmin(req, res, next) {
-    if (
-        req.session &&
-        req.session.isLoggedIn &&
-        req.session.role === "admin"
-    ) {
-        return next();
-    }
-
+    if (req.session && req.session.isLoggedIn && req.session.role === "admin") return next();
     return res.status(403).send("Access denied: Admins only");
+}
+
+function isSuperAdmin(req, res, next) {
+    if (req.session && req.session.isLoggedIn && req.session.role === "admin" && req.session.adminRole === "superadmin") return next();
+    return res.status(403).send("Access denied: Super Admin only");
 }
 
 function isUser(req, res, next) {
@@ -429,6 +427,7 @@ app.post("/admin", async (req, res) => {
 
             req.session.isLoggedIn = true;
             req.session.role = "admin";
+            req.session.adminRole = adminUser.role === "superadmin" ? "superadmin" : "admin";
 
             req.session.admin = {
                 _id: adminUser._id,
@@ -455,6 +454,56 @@ app.post("/admin", async (req, res) => {
         res.status(500).send(
             "Admin login failed. Please try again."
         );
+    }
+});
+
+// ==============================
+// SUPER ADMIN: ADMIN ACCOUNT MANAGEMENT
+// ==============================
+
+app.get("/super-admin/admins", isLoggedIn, isSuperAdmin, async (req, res) => {
+    try {
+        const admins = await admin.find().select("-pass").sort({ name: 1 });
+        res.render("superAdminAdmins.ejs", { admins, adminUser: req.session.admin });
+    } catch (err) {
+        console.error("Super admin list error:", err);
+        res.status(500).send("Unable to load admin accounts.");
+    }
+});
+
+app.post("/super-admin/admins", isLoggedIn, isSuperAdmin, async (req, res) => {
+    try {
+        const name = String(req.body.name || "").trim();
+        const username = String(req.body.username || "").trim();
+        const email = String(req.body.email || "").trim().toLowerCase();
+        const mob = String(req.body.mob || "").trim();
+        const pass = String(req.body.pass || "");
+        if (!name || !username || !email || !isValidMobile(mob) || pass.length < 8) {
+            return res.status(400).send("Enter all details, a valid 10-digit mobile number and a password of at least 8 characters.");
+        }
+        const duplicate = await admin.findOne({ $or: [{ username }, { email }] });
+        if (duplicate) return res.status(409).send("Admin username or email already exists.");
+        await admin.create({ name, username, email, mob: Number(mob), pass: await bcrypt.hash(pass, 12), role: "admin" });
+        res.redirect("/super-admin/admins");
+    } catch (err) {
+        console.error("Create admin error:", err);
+        res.status(500).send("Unable to create admin account.");
+    }
+});
+
+app.delete("/super-admin/admins/:id", isLoggedIn, isSuperAdmin, async (req, res) => {
+    try {
+        if (String(req.session.admin?._id) === String(req.params.id)) {
+            return res.status(400).send("You cannot delete your own Super Admin account.");
+        }
+        const target = await admin.findById(req.params.id);
+        if (!target) return res.status(404).send("Admin account not found.");
+        if (target.role === "superadmin") return res.status(403).send("A Super Admin account cannot be deleted from this panel.");
+        await admin.findByIdAndDelete(req.params.id);
+        res.redirect("/super-admin/admins");
+    } catch (err) {
+        console.error("Delete admin error:", err);
+        res.status(500).send("Unable to delete admin account.");
     }
 });
 
