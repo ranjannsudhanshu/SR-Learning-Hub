@@ -2,10 +2,12 @@
 <div class="student-back-row"><a href="/"><i class="fa-solid fa-arrow-left me-2"></i>Back to my lessons</a><span>LEARNING ROOM</span></div>
 <section class="student-video-panel">
 <div class="student-video-heading"><span class="student-kicker"><%=detail.section || 'LEARNING ROOM'%></span><h1><%=detail.title%></h1><p><%=detail.Dis || "Take your time and learn at your own pace."%></p></div>
-<% if(detail.link){ %><div class="student-video-frame"><iframe src="<%=videoEmbedUrl%>" title="<%=detail.title%>" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><% } %>
-<% if(detail.content){ %><article class="student-lesson-description" style="display:block"><h2><i class="fa-solid fa-book-open me-2"></i>Lesson notes</h2><div style="white-space:pre-wrap;line-height:1.8"><%=detail.content%></div></article><% } %>
-<% if(detail.pdfUrl){ %><section class="student-lesson-description" style="display:block"><h2><i class="fa-solid fa-file-pdf me-2"></i>Lesson PDF / Documents</h2><p><%=detail.pdfName || 'Learning resource'%></p><div style="width:100%;height: min(75vh, 850px);min-height:420px;border:1px solid #ddd;border-radius:12px;overflow:hidden"><iframe src="<%=detail.pdfUrl%>" title="PDF: <%=detail.title%>" style="width:100%;height:100%;border:0" loading="lazy"></iframe></div><p class="mt-3"><a class="btn btn-primary" href="<%=detail.pdfUrl%>" target="_blank" rel="noopener"><i class="fa-solid fa-up-right-from-square me-2"></i>Open PDF</a> <a class="btn btn-outline-secondary" href="<%=detail.pdfUrl%>" download="<%=detail.pdfName || 'lesson.pdf'%>"><i class="fa-solid fa-download me-2"></i>Download PDF</a></p></section><% } %>
-<% if(!detail.link && !detail.content && !detail.pdfUrl){ %><div class="student-lesson-description"><p>Learning material will be added soon.</p></div><% } %>
-<div class="student-lesson-description"><div><h2>About this lesson</h2><p><%=detail.Dis || "No short description has been added."%></p></div></div>
+<% if(detail.link && detail.link.startsWith('/uploads/videos/')){ %>
+<div class="student-video-frame"><video controls playsinline preload="metadata" style="width:100%;height:100%;max-height:75vh;background:#000"><source src="<%=detail.link%>">Your browser does not support this video. Please try another browser.</video></div>
+<% } else if(videoEmbedUrl){ %>
+<div class="student-video-frame"><iframe src="<%=videoEmbedUrl%>" title="<%=detail.title%>" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+<% } else if(detail.link){ %>
+<div class="student-video-frame"><video controls playsinline preload="metadata" style="width:100%;height:100%;max-height:75vh;background:#000"><source src="<%=detail.link%>">Your browser does not support this video.</video></div>
+<% } else { %><div class="student-lesson-description"><p>Video will be available soon.</p></div><% } %>
 <div class="student-video-footer"><span><i class="fa-solid fa-circle-check me-2"></i>Keep going — every lesson counts.</span><a href="/">Explore more lessons <i class="fa-solid fa-arrow-right ms-1"></i></a></div>
 </section>
