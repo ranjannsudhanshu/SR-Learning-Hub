@@ -36,7 +36,12 @@ app.set("views", path.join(__dirname, "views"));
 
 app.use(express.static(path.join(__dirname, "public")));
 
-// Video uploads: MP4, WebM and OGG files up to 200 MB.
+// Lesson uploads: video files up to 200 MB and PDF files up to 25 MB.
+const pdfUploadDir = path.join(__dirname, "public", "uploads", "pdfs");
+fs.mkdirSync(pdfUploadDir, { recursive: true });
+const pdfStorage = multer.diskStorage({ destination: (_req, _file, cb) => cb(null, pdfUploadDir), filename: (_req, file, cb) => { const ext = ".pdf"; const base = path.basename(file.originalname, path.extname(file.originalname)).replace(/[^a-zA-Z0-9_-]/g, "-").slice(0, 70) || "lesson-notes"; cb(null, base + "-" + Date.now() + "-" + crypto.randomBytes(5).toString("hex") + ext); } });
+const pdfUpload = multer({ storage: pdfStorage, limits: { fileSize: 25 * 1024 * 1024, files: 1 }, fileFilter: (_req, file, cb) => cb(file.mimetype === "application/pdf" && path.extname(file.originalname).toLowerCase() === ".pdf" ? null : new Error("Only PDF files are allowed."), file.mimetype === "application/pdf" && path.extname(file.originalname).toLowerCase() === ".pdf") });
+const lessonUpload = multer({ storage: multer.diskStorage({ destination: (req, file, cb) => cb(null, file.fieldname === "pdfFile" ? pdfUploadDir : videoUploadDir), filename: (req, file, cb) => { const ext = path.extname(file.originalname).toLowerCase(); const base = path.basename(file.originalname, ext).replace(/[^a-zA-Z0-9_-]/g, "-").slice(0, 70) || "lesson-file"; cb(null, base + "-" + Date.now() + "-" + crypto.randomBytes(5).toString("hex") + ext); } }), limits: { fileSize: 200 * 1024 * 1024, files: 2 }, fileFilter: (_req, file, cb) => { const ext = path.extname(file.originalname).toLowerCase(); const ok = file.fieldname === "videoFile" ? [".mp4", ".webm", ".ogg", ".ogv"].includes(ext) && ["video/mp4", "video/webm", "video/ogg"].includes(file.mimetype) : file.fieldname === "pdfFile" && ext === ".pdf" && file.mimetype === "application/pdf"; cb(ok ? null : new Error(file.fieldname === "videoFile" ? "Only MP4, WebM or OGG videos are allowed." : "Only PDF files are allowed."), ok); } });
 const videoUploadDir = path.join(__dirname, "public", "uploads", "videos");
 fs.mkdirSync(videoUploadDir, { recursive: true });
 const videoStorage = multer.diskStorage({
@@ -657,14 +662,18 @@ app.get("/admin/add-vid", isLoggedIn, isAdmin, (req, res) => {
 // ADD VIDEO / CONTENT
 // ==============================
 
-app.post("/admin/content", isLoggedIn, isAdmin, videoUpload.single("videoFile"), async (req, res) => {
+app.post("/admin/content", isLoggedIn, isAdmin, lessonUpload.fields([{ name: "videoFile", maxCount: 1 }, { name: "pdfFile", maxCount: 1 }]), async (req, res) => {
     try {
         const title = String(req.body.title || "").trim();
         const section = String(req.body.section || "").trim();
         let link = String(req.body.link || "").trim();
-        if (req.file) link = "/uploads/videos/" + req.file.filename;
-        if (!title || !section || !req.body.index || section.length > 80 || !link) return res.status(400).send("Enter section, video title, display order and a video URL or upload a video file.");
-        await new data({ title, section, link, contentType: "video", content: "", index: Number(req.body.index), Dis: String(req.body.Dis || "").trim() }).save();
+        let pdfUrl = String(req.body.pdfUrl || "").trim();
+        const videoFile = req.files?.videoFile?.[0];
+        const pdfFile = req.files?.pdfFile?.[0];
+        if (videoFile) link = "/uploads/videos/" + videoFile.filename;
+        if (pdfFile) pdfUrl = "/uploads/pdfs/" + pdfFile.filename;
+        if (!title || !section || !req.body.index || section.length > 80 || (!link && !pdfUrl)) return res.status(400).send("Enter section, title, display order and at least one video or PDF.");
+        await new data({ title, section, link, pdfUrl, pdfName: pdfFile?.originalname || "", contentType: link && pdfUrl ? "mixed" : pdfUrl ? "document" : "video", content: "", index: Number(req.body.index), Dis: String(req.body.Dis || "").trim() }).save();
         res.redirect("/admin/content");
     } catch (err) {
         console.error("Add video error:", err);
@@ -707,17 +716,22 @@ app.get("/admin/edit/:id", isLoggedIn, isAdmin, async (req, res) => {
 // UPDATE CONTENT
 // ==============================
 
-app.put("/admin/:id", isLoggedIn, isAdmin, videoUpload.single("videoFile"), async (req, res) => {
+app.put("/admin/:id", isLoggedIn, isAdmin, lessonUpload.fields([{ name: "videoFile", maxCount: 1 }, { name: "pdfFile", maxCount: 1 }]), async (req, res) => {
     try {
         const title = String(req.body.title || "").trim();
         const section = String(req.body.section || "").trim();
         let link = String(req.body.link || "").trim();
+        let pdfUrl = String(req.body.pdfUrl || "").trim();
         const existing = await data.findById(req.params.id);
-        if (!existing) return res.status(404).send("Video lesson not found.");
-        if (req.file) link = "/uploads/videos/" + req.file.filename;
+        if (!existing) return res.status(404).send("Lesson not found.");
+        const videoFile = req.files?.videoFile?.[0];
+        const pdfFile = req.files?.pdfFile?.[0];
+        if (videoFile) link = "/uploads/videos/" + videoFile.filename;
         else if (!link) link = existing.link || "";
-        if (!title || !section || !req.body.index || section.length > 80 || !link) return res.status(400).send("Enter section, video title, display order and a video URL or upload a video file.");
-        await data.findByIdAndUpdate(req.params.id, { title, section, link, contentType: "video", content: "", index: Number(req.body.index), Dis: String(req.body.Dis || "").trim() }, { runValidators: true });
+        if (pdfFile) pdfUrl = "/uploads/pdfs/" + pdfFile.filename;
+        else if (!pdfUrl) pdfUrl = existing.pdfUrl || "";
+        if (!title || !section || !req.body.index || section.length > 80 || (!link && !pdfUrl)) return res.status(400).send("Enter section, title, display order and at least one video or PDF.");
+        await data.findByIdAndUpdate(req.params.id, { title, section, link, pdfUrl, pdfName: pdfFile?.originalname || existing.pdfName || "", contentType: link && pdfUrl ? "mixed" : pdfUrl ? "document" : "video", content: "", index: Number(req.body.index), Dis: String(req.body.Dis || "").trim() }, { runValidators: true });
         res.redirect("/admin/content");
     } catch (err) {
         console.error("Update video error:", err);
