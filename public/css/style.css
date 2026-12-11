@@ -564,3 +564,16 @@ tfoot td{font-weight:bold;}
 .student-register-link:hover{background:#f4f5ff;border-color:#cbd2ff;color:#3449d4}
 .student-login-note{margin:22px 0 0;text-align:center;color:#98a2b4;font-size:.73rem}
 @media(max-width:520px){.student-login-page{min-height:calc(100vh - 190px);padding:26px 10px}.student-login-card{padding:27px 22px;border-radius:18px}.student-login-heading{margin-top:29px}}
+
+
+/* Learning library sections */
+.admin-shell .admin-content-section{border-top:1px solid var(--admin-line)}
+.admin-shell .admin-content-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 22px;background:#f8f9fd;color:#34415d;font-size:.9rem;font-weight:800}
+.admin-shell .admin-content-section-heading i{color:#5366ed}
+.admin-shell .admin-content-section-heading small{color:#7d899e;font-size:.75rem;font-weight:700}
+.student-portal .student-course-section{margin-top:28px}
+.student-portal .student-course-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px;padding:15px 18px;border:1px solid var(--sp-line);border-radius:13px;background:#fff}
+.student-portal .student-course-section-heading h3{margin:0;color:#293651;font-size:1rem;font-weight:800}
+.student-portal .student-course-section-heading h3 i{color:var(--sp-primary)}
+.student-portal .student-course-section-heading>span{color:var(--sp-muted);font-size:.75rem;font-weight:700;white-space:nowrap}
+@media(max-width:520px){.student-portal .student-course-section-heading{align-items:flex-start;flex-direction:column}}
