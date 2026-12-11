@@ -136,6 +136,12 @@ async function main() {
 }
 
 // ==============================
+// Retire the old password-change page URL.
+app.get("/change-password", (req, res) => {
+    if (req.session?.isLoggedIn && req.session.role === "admin") return res.redirect("/admin");
+    return res.redirect("/");
+});
+
 // ==============================
 // STUDENT ENQUIRY / DOUBT SUPPORT (PUBLIC + LOGGED-IN)
 // ==============================
@@ -838,8 +844,14 @@ app.put("/admin/Profile/:username", isLoggedIn, isAdmin, async (req, res) => {
             name: updatedAdmin.name,
             username: updatedAdmin.username,
             email: updatedAdmin.email,
-            mob: updatedAdmin.mob
+            mob: updatedAdmin.mob,
+            role: updatedAdmin.role === "superadmin" ? "superadmin" : "admin"
         };
+        req.session.adminRole = updatedAdmin.role === "superadmin" ? "superadmin" : "admin";
+
+        // Legacy password-change URLs should no longer expose a password page.
+        // Redirect users to their relevant dashboard.
+
 
         req.session.save((err) => {
             if (err) {
