@@ -1,24 +1,15 @@
 <%layout("/layout/adminBoiler.ejs")%>
-    
-            <div>
-        <table>
-            <caption>All Content Of C++</caption>
-            <thead><tr>
-                <th>Title</th>
-                <th>Edit</th>
-            </tr></thead>
-            <tbody>
-                <%for(let tit of allData){%>
-                    <tr>
-                        <th><a href="/admin/detail/<%=tit.id%>"><%=tit.title%></a></th>
-                        <th><a href="/admin/edit/<%=tit.id%>">Edit</a></th>
-                        
-                    </tr>
-                    
-                    <%}%>
-            </tbody>
-        </table>
-        
-        
-    </div>
-    
+<section class="admin-page-heading">
+  <div><span class="admin-eyebrow">LEARNING LIBRARY</span><h1>Learning Content</h1><p>Manage lessons and video resources published on SR Learning Hub.</p></div>
+  <a href="/admin/add-vid" class="btn admin-primary-btn"><i class="fa-solid fa-plus me-2"></i>Add Content</a>
+</section>
+<section class="admin-panel">
+  <div class="admin-panel-toolbar"><div><h2>All learning resources</h2><span class="admin-muted"><%=allData.length%> item<%=allData.length===1?"":"s"%></span></div></div>
+  <% if (!allData.length) { %>
+    <div class="admin-empty-state"><span><i class="fa-solid fa-book-open"></i></span><h3>No content published yet</h3><p>Add your first lesson or video to build the learning library.</p><a href="/admin/add-vid" class="btn admin-primary-btn">Add first content</a></div>
+  <% } else { %>
+    <div class="table-responsive"><table class="table admin-student-table align-middle mb-0"><thead><tr><th>Lesson title</th><th>Index</th><th>Date added</th><th class="text-end">Actions</th></tr></thead><tbody>
+    <% allData.forEach((item)=>{ %><tr><td><strong><%=item.title%></strong></td><td><%=item.index%></td><td><%=item.createdAt ? new Date(item.createdAt).toLocaleDateString("en-IN") : "—"%></td><td class="text-end"><a class="btn admin-view-btn" href="/admin/detail/<%=item._id%>">View</a> <a class="btn admin-view-btn" href="/admin/edit/<%=item._id%>">Edit</a></td></tr><% }) %>
+    </tbody></table></div>
+  <% } %>
+</section>
