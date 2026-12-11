@@ -1,34 +1,24 @@
 <%layout("/layout/studentLoginBoiler.ejs")%>
 
-
-<h5>Edit Profile</h5>
-
-    <form action="/profile/<%=profile.username%>?_method=PUT" method="POST">
-    <div>
-        <label for="username"class="form-label">Username</label>
-        <input type="text"class="form-control" name="username" value="<%=profile.username%>" required>
-        <% if (typeof errorMsg !== 'undefined') { %>
-  <div class="alert alert-danger"><%= errorMsg %></div>
-<% } %>
-    </div>
-    <div>
-        <label for="name"class="form-label">Full Name</label>
-         <input type="text"class="form-control" name="name" value="<%=profile.name%>" required>
-    </div>
-    <div>
-        <label for="mob"class="form-label">Mobile No.</label>
-        <input type="number"class="form-control" name="mob" value="<%=profile.mob%>" required>
-    </div>
-    <div>
-        <label for="email"class="form-label">Email</label>
-        <input type="text"class="form-control" name="email" value="<%=profile.email%>" required>
-    </div>
-    <div>
-        <label for="pass"class="form-label">Password</label>
-        <input type="password"class="form-control" name="pass" value="<%=profile.pass%>" required>
-    </div>
-    
-    <br>
-
-    <button type="submit" class="btn btn-outline-success offset-2">Submit</button>
-</form>
+<div class="student-back-row"><a href="/"><i class="fa-solid fa-arrow-left me-2"></i>Back to learning</a><span>ACCOUNT SETTINGS</span></div>
+<section class="student-profile-page">
+  <div class="student-profile-banner">
+    <span class="student-profile-large-avatar"><%=String(profile.name || "S").trim().charAt(0).toUpperCase()%></span>
+    <div><span class="student-kicker">YOUR ACCOUNT</span><h1><%=profile.name%></h1><p>@<%=profile.username%> · Student</p></div>
+    <span class="student-account-status"><i class="fa-solid fa-circle-check me-2"></i>Active account</span>
+  </div>
+  <div class="student-profile-form-card">
+    <div class="student-section-heading profile-form-heading"><div><h2>Personal information</h2><p>Keep your contact details up to date.</p></div></div>
+    <% if (typeof errorMsg !== "undefined" && errorMsg) { %><div class="alert alert-danger"><%=errorMsg%></div><% } %>
+    <form action="/Profile/<%=profile.username%>?_method=PUT" method="POST" class="student-edit-form">
+      <div class="row g-3">
+        <div class="col-md-6"><label for="profileName">Full name</label><input id="profileName" class="form-control" type="text" name="name" value="<%=profile.name%>" maxlength="100" required></div>
+        <div class="col-md-6"><label for="profileUsername">Username</label><input id="profileUsername" class="form-control" type="text" name="username" value="<%=profile.username%>" maxlength="40" required></div>
+        <div class="col-md-6"><label for="profileEmail">Email address</label><input id="profileEmail" class="form-control" type="email" name="email" value="<%=profile.email%>" required></div>
+        <div class="col-md-6"><label for="profileMobile">Mobile number</label><input id="profileMobile" class="form-control" type="tel" name="mob" value="<%=profile.mob%>" pattern="[0-9]{10}" maxlength="10" minlength="10" required></div>
+      </div>
+      <div class="student-profile-security"><i class="fa-solid fa-shield-halved"></i><span><strong>Your password stays private</strong><small>Your password is encrypted and cannot be viewed or edited from this profile page.</small></span></div>
+      <div class="student-profile-submit"><button type="submit" class="btn student-save-btn"><i class="fa-solid fa-floppy-disk me-2"></i>Save changes</button></div>
+    </form>
+  </div>
+</section>
