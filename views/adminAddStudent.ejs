@@ -1,33 +1,49 @@
-<%layout("/layout/adminBoiler.ejs")%>
+<section class="admin-page-heading">
+    <div>
+        <span class="admin-eyebrow">STUDENT MANAGEMENT</span>
+        <h1>Add New Student</h1>
+        <p>Create a student account for access to SR Learning Hub.</p>
+    </div>
+    <a href="/admin/alluser" class="btn admin-secondary-btn"><i class="fa-solid fa-arrow-left me-2"></i>Back to students</a>
+</section>
 
-    <form action="/admin/add-student" method="POST">
-    <div>
-        <label for="username"class="form-label">Username</label>
-        <input type="text"class="form-control" name="username" placeholder="Username" required>
-        <% if (typeof errorMsg !== 'undefined') { %>
-  <div class="alert alert-danger"><%= errorMsg %></div>
-<% } %>
+<section class="admin-form-panel">
+    <div class="admin-form-intro">
+        <span class="admin-form-icon"><i class="fa-solid fa-user-plus"></i></span>
+        <div><h2>Student information</h2><p>Enter the student's details below. Fields marked required must be completed.</p></div>
     </div>
-    <div>
-        <label for="name"class="form-label">Name</label>
-         <input type="text"class="form-control" name="name" placeholder="Full Name" required>
-    </div>
-    <div>
-        <label for="mob"class="form-label">Mobile No.</label>
-        <input type="number"class="form-control" name="mob" placeholder="Mobile" required>
-    </div>
-    <div>
-        <label for="email"class="form-label">Email</label>
-        <input type="text"class="form-control" name="email" placeholder="Email" required>
-    </div>
-    <div>
-        <label for="pass"class="form-label">Password</label>
-        <input type="text"class="form-control" name="pass" placeholder="Password" required>
-    </div>
-    
-    <br>
 
-    <button type="submit" class="btn btn-outline-success offset-2">Register</button>
-</form>
+    <% if (typeof errorMsg !== "undefined" && errorMsg) { %>
+        <div class="alert alert-danger" role="alert"><i class="fa-solid fa-circle-exclamation me-2"></i><%=errorMsg%></div>
+    <% } %>
 
-    
+    <form action="/admin/add-student" method="POST" class="admin-student-form">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label for="name" class="form-label">Full name <span>*</span></label>
+                <input id="name" type="text" class="form-control" name="name" placeholder="Enter student's full name" autocomplete="name" maxlength="100" required>
+            </div>
+            <div class="col-md-6">
+                <label for="username" class="form-label">Username <span>*</span></label>
+                <input id="username" type="text" class="form-control" name="username" placeholder="Create a login username" autocomplete="off" maxlength="40" required>
+            </div>
+            <div class="col-md-6">
+                <label for="email" class="form-label">Email address <span>*</span></label>
+                <input id="email" type="email" class="form-control" name="email" placeholder="student@example.com" autocomplete="email" required>
+            </div>
+            <div class="col-md-6">
+                <label for="mob" class="form-label">Mobile number <span>*</span></label>
+                <input id="mob" type="tel" class="form-control" name="mob" placeholder="10-digit mobile number" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" minlength="10" required>
+            </div>
+            <div class="col-12">
+                <label for="pass" class="form-label">Temporary password <span>*</span></label>
+                <input id="pass" type="password" class="form-control" name="pass" placeholder="Create a temporary password" autocomplete="new-password" minlength="8" required>
+                <div class="form-text">Use at least 8 characters. Share login credentials securely with the student.</div>
+            </div>
+        </div>
+        <div class="admin-form-actions">
+            <a href="/admin/alluser" class="btn admin-secondary-btn">Cancel</a>
+            <button type="submit" class="btn admin-primary-btn"><i class="fa-solid fa-user-check me-2"></i>Create Student</button>
+        </div>
+    </form>
+</section>
