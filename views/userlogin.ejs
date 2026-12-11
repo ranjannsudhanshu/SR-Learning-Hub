@@ -1,20 +1,69 @@
-<%layout("/layout/boilerplate.ejs")%>
-    <div class="mt-5 row">
-        <div class="col-8 offset-2">
-    <form method="post" action="">
-        <div>
-            <label for="username" class="form-label">Username</label>
-        <input name="username" class="form-control" type="text" placeholder="Username">
+<% layout("/layout/boilerplate.ejs") %>
+
+<main class="student-login-page">
+  <section class="student-login-card" aria-labelledby="studentLoginTitle">
+    <div class="student-login-brand">
+      <span class="student-login-mark">SR</span>
+      <span>SR Learning Hub<small>YOUR LEARNING SPACE</small></span>
+    </div>
+
+    <div class="student-login-heading">
+      <span class="student-login-eyebrow">WELCOME BACK</span>
+      <h1 id="studentLoginTitle">Student Login</h1>
+      <p>Sign in to continue learning and access your lessons.</p>
+    </div>
+
+    <% if (typeof errorMsg !== "undefined" && errorMsg) { %>
+      <div class="alert alert-danger" role="alert"><%= errorMsg %></div>
+    <% } %>
+
+    <form method="POST" action="/" class="student-login-form">
+      <div class="mb-3">
+        <label for="username" class="form-label">Username</label>
+        <div class="student-login-field">
+          <i class="fa-regular fa-user" aria-hidden="true"></i>
+          <input id="username" name="username" class="form-control" type="text"
+                 placeholder="Enter your username" autocomplete="username" required>
         </div>
-        <br>
-        <div>
-            <label for="pass" class="form-label">Password</label>
-        <input name="pass" class="form-control" type="password" placeholder="Password">
+      </div>
+
+      <div class="mb-2">
+        <label for="studentPassword" class="form-label">Password</label>
+        <div class="student-login-field">
+          <i class="fa-solid fa-lock" aria-hidden="true"></i>
+          <input id="studentPassword" name="pass" class="form-control" type="password"
+                 placeholder="Enter your password" autocomplete="current-password" required>
+          <button class="student-login-toggle" type="button" id="toggleStudentPassword"
+                  aria-label="Show password" aria-pressed="false">
+            <i class="fa-regular fa-eye" aria-hidden="true"></i>
+          </button>
         </div>
-        <br>
-         <button type="submit" class="btn btn-dark offset-2">Login</button>
-         <a href="/register" class="btn btn-warning offset-2">Register</a>
+      </div>
+
+      <button type="submit" class="student-login-submit">
+        Login to Learning Hub <i class="fa-solid fa-arrow-right ms-2" aria-hidden="true"></i>
+      </button>
     </form>
-    </div>
-    </div>
-    
+
+    <div class="student-login-divider"><span>NEW TO SR LEARNING HUB?</span></div>
+    <a href="/register" class="student-register-link">Create a student account</a>
+    <p class="student-login-note"><i class="fa-solid fa-shield-halved me-1"></i> Your learning account is protected.</p>
+  </section>
+</main>
+
+<script>
+  (() => {
+    const password = document.getElementById("studentPassword");
+    const toggle = document.getElementById("toggleStudentPassword");
+    if (!password || !toggle) return;
+    toggle.addEventListener("click", () => {
+      const showing = password.type === "password";
+      password.type = showing ? "text" : "password";
+      toggle.setAttribute("aria-label", showing ? "Hide password" : "Show password");
+      toggle.setAttribute("aria-pressed", String(showing));
+      toggle.innerHTML = showing
+        ? '<i class="fa-regular fa-eye-slash" aria-hidden="true"></i>'
+        : '<i class="fa-regular fa-eye" aria-hidden="true"></i>';
+    });
+  })();
+</script>
