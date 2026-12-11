@@ -577,3 +577,24 @@ tfoot td{font-weight:bold;}
 .student-portal .student-course-section-heading h3 i{color:var(--sp-primary)}
 .student-portal .student-course-section-heading>span{color:var(--sp-muted);font-size:.75rem;font-weight:700;white-space:nowrap}
 @media(max-width:520px){.student-portal .student-course-section-heading{align-items:flex-start;flex-direction:column}}
+
+
+/* Student enquiry and doubt desk */
+.enquiry-page{width:min(100% - 32px,760px);margin:36px auto 60px}
+.enquiry-card{padding:clamp(22px,5vw,42px);border:1px solid #e7ebf4;border-radius:22px;background:#fff;box-shadow:0 18px 50px rgba(25,42,80,.07)}
+.enquiry-icon{display:grid;place-items:center;width:54px;height:54px;margin-bottom:18px;border-radius:16px;background:#eef0ff;color:#4c5ff0;font-size:1.4rem}
+.enquiry-eyebrow{color:#5366ed;font-size:.68rem;font-weight:800;letter-spacing:1.5px}
+.enquiry-card h1{margin:8px 0;color:#17233f;font-size:clamp(1.6rem,4vw,2.1rem);font-weight:850}
+.enquiry-intro{margin:0 0 25px;color:#78859d;font-size:.9rem;line-height:1.7}
+.enquiry-form{display:grid;gap:17px}
+.enquiry-field label{display:block;margin-bottom:7px;color:#394761;font-size:.82rem;font-weight:750}
+.enquiry-field .form-control{min-height:47px;border:1px solid #e0e6f0;border-radius:10px;box-shadow:none;font-size:.88rem}
+.enquiry-field textarea.form-control{min-height:140px}
+.enquiry-field .form-control:focus{border-color:#9ba8ff;box-shadow:0 0 0 3px rgba(76,95,240,.1)}
+.enquiry-submit{min-height:49px;padding:12px 18px;border:0;border-radius:10px;background:linear-gradient(135deg,#586bff,#3d50e6);color:#fff;font-size:.88rem;font-weight:800}
+.enquiry-submit:hover{background:#3448db}
+.enquiry-login-note{margin:20px 0 0;text-align:center;color:#75819a;font-size:.84rem}
+.enquiry-login-note a{color:#4c5ff0;font-weight:800}
+.student-login-enquiry-link{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:16px;padding:10px 12px;border:1px solid #dfe5f0;border-radius:10px;color:#465ce4;font-size:.8rem;font-weight:800;text-align:center}
+.student-login-enquiry-link:hover{background:#f4f5ff;color:#3449d4}
+@media(max-width:520px){.enquiry-page{width:min(100% - 22px,760px);margin:22px auto 40px}.enquiry-card{border-radius:17px}}
