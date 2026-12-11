@@ -150,3 +150,8 @@ SR-Learning-Hub/
 ---
 
 © SR Learning Hub · Maintained by Sudhanshu Ranjan
+
+
+## Project Screenshot
+
+![SR Learning Hub Student Dashboard](public/images/student-dashboard.webp)
