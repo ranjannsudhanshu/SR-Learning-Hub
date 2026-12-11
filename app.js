@@ -593,15 +593,22 @@ app.get("/admin/add-vid", isLoggedIn, isAdmin, (req, res) => {
 
 app.post("/admin/content", isLoggedIn, isAdmin, async (req, res) => {
     try {
-        const nvideo = new data(req.body);
+        const allowedSections = ["Programming", "Web Development", "Cybersecurity", "Networking", "AI & Machine Learning", "General"];
+        const section = allowedSections.includes(req.body.section) ? req.body.section : "General";
+        const nvideo = new data({
+            title: String(req.body.title || "").trim(),
+            link: String(req.body.link || "").trim(),
+            index: Number(req.body.index),
+            Dis: String(req.body.Dis || "").trim(),
+            section
+        });
 
         await nvideo.save();
-
         res.redirect("/admin/content");
 
     } catch (err) {
-        console.error(err);
-        res.status(500).send("Unable to save content");
+        console.error("Add content error:", err);
+        res.status(500).send("Unable to save content. Check the server terminal for details.");
     }
 });
 
@@ -634,16 +641,24 @@ app.get("/admin/edit/:id", isLoggedIn, isAdmin, async (req, res) => {
 
 app.put("/admin/:id", isLoggedIn, isAdmin, async (req, res) => {
     try {
+        const allowedSections = ["Programming", "Web Development", "Cybersecurity", "Networking", "AI & Machine Learning", "General"];
+        const section = allowedSections.includes(req.body.section) ? req.body.section : "General";
         await data.findByIdAndUpdate(
             req.params.id,
-            req.body,
+            {
+                title: String(req.body.title || "").trim(),
+                link: String(req.body.link || "").trim(),
+                index: Number(req.body.index),
+                Dis: String(req.body.Dis || "").trim(),
+                section
+            },
             { runValidators: true }
         );
 
         res.redirect("/admin/content");
 
     } catch (err) {
-        console.error(err);
+        console.error("Update content error:", err);
         res.status(500).send("Unable to update content");
     }
 });
