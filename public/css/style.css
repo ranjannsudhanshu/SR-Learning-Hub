@@ -360,3 +360,64 @@ tfoot td{font-weight:bold;}
 .admin-shell .admin-content-description p{margin:0;line-height:1.7;white-space:pre-wrap;}
 .admin-shell .admin-content-detail form{padding-top:18px;border-top:1px solid #e8edf5;}
 @media(max-width:600px){.admin-shell .admin-content-detail{padding:18px;}.admin-shell .admin-content-detail-head{align-items:flex-start;flex-direction:column;}}
+
+
+/* Student management workspace */
+.admin-shell .student-overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0 0 22px}
+.admin-shell .student-overview-card{display:flex;align-items:center;gap:14px;padding:18px 20px;border:1px solid var(--admin-line);border-radius:15px;background:#fff;box-shadow:0 5px 18px rgba(27,44,79,.03)}
+.admin-shell .student-overview-icon{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border-radius:13px;background:#eef0ff;color:#5264ed;font-size:1.05rem}
+.admin-shell .student-icon-blue{background:#e8f5ff;color:#2584c5}
+.admin-shell .student-icon-green{background:#eaf8f0;color:#269b61}
+.admin-shell .student-overview-card small{display:block;color:var(--admin-muted);font-size:.78rem;font-weight:650}
+.admin-shell .student-overview-card strong{display:block;margin-top:3px;color:var(--admin-ink);font-size:1.2rem;font-weight:800}
+.admin-shell .student-directory-panel{overflow:hidden}
+.admin-shell .student-toolbar{align-items:flex-start}
+.admin-shell .student-toolbar-controls{display:flex;align-items:center;gap:10px;width:min(100%,520px)}
+.admin-shell .student-search-box{position:relative;display:block;flex:1;min-width:160px}
+.admin-shell .student-search-box i{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#97a2b5}
+.admin-shell .student-search-box input{width:100%;height:43px;padding:0 13px 0 39px;border:1px solid #e1e7f0;border-radius:10px;outline:0;font-size:.85rem}
+.admin-shell .student-search-box input:focus,.admin-shell .student-sort:focus{border-color:#9ba8ff;box-shadow:0 0 0 3px rgba(70,92,245,.1)}
+.admin-shell .student-sort{width:155px;min-height:43px;border-color:#e1e7f0;border-radius:10px;color:#53617a;font-size:.8rem}
+.admin-shell .student-table-wrap{width:100%;overflow-x:auto}
+.admin-shell .student-directory-table{min-width:820px;font-size:.86rem}
+.admin-shell .student-directory-table thead th{padding:14px 18px;border:0;background:#f8f9fd;color:#7b879c;font-size:.68rem;font-weight:800;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap}
+.admin-shell .student-directory-table tbody td{padding:15px 18px;border-color:#edf0f5;color:#53617a}
+.admin-shell .student-directory-table tbody tr:hover{background:#fafbff}
+.admin-shell .student-directory-table tbody tr[hidden]{display:none}
+.admin-shell .student-email-cell{max-width:220px;overflow-wrap:anywhere}
+.admin-shell .student-directory-footer{display:flex;justify-content:space-between;gap:12px;padding:13px 20px;border-top:1px solid var(--admin-line);color:var(--admin-muted);font-size:.78rem}
+.admin-shell .student-create-panel{max-width:900px}
+.admin-shell .student-form-section-title{margin:5px 0 15px;color:#53617a;font-size:.72rem;font-weight:800;letter-spacing:1.1px;text-transform:uppercase}
+.admin-shell .student-form-section-spaced{margin-top:27px}
+.admin-shell .student-password-field{position:relative}
+.admin-shell .student-password-field .form-control{padding-right:48px}
+.admin-shell .student-password-field button{position:absolute;top:50%;right:8px;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:#77849a}
+.admin-shell .student-password-field button:hover{background:#f1f3ff;color:var(--admin-primary)}
+.admin-shell .student-security-note{display:flex;align-items:center;gap:12px;margin-top:24px;padding:14px 16px;border:1px solid #e4eafa;border-radius:11px;background:#f8faff;color:#5264ed}
+.admin-shell .student-security-note>i{font-size:1.05rem}
+.admin-shell .student-security-note strong,.admin-shell .student-security-note small{display:block}
+.admin-shell .student-security-note strong{color:#34415d;font-size:.82rem}
+.admin-shell .student-security-note small{margin-top:3px;color:#7c89a0;font-size:.75rem}
+.admin-shell .student-profile-panel{max-width:900px}
+.admin-shell .student-profile-header{display:flex;align-items:center;gap:17px;padding-bottom:24px;border-bottom:1px solid var(--admin-line)}
+.admin-shell .student-profile-avatar{display:grid;place-items:center;width:66px;height:66px;flex:0 0 66px;border-radius:20px;background:linear-gradient(135deg,#e9ecff,#dce2ff);color:#485ce8;font-size:1.6rem;font-weight:800}
+.admin-shell .student-profile-header .admin-eyebrow{margin-bottom:5px}
+.admin-shell .student-profile-header h2{margin:0;color:var(--admin-ink);font-size:1.35rem;font-weight:800}
+.admin-shell .student-profile-header p{margin:5px 0 0;color:var(--admin-muted);font-size:.85rem}
+.admin-shell .student-profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+.admin-shell .student-profile-grid>div{display:flex;flex-direction:column;gap:6px;padding:18px 0;border-bottom:1px solid #edf0f5;min-width:0}
+.admin-shell .student-profile-grid span{color:#8994a7;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.55px}
+.admin-shell .student-profile-grid strong{color:#34415d;font-size:.9rem;overflow-wrap:anywhere}
+.admin-shell .student-id-value{font-size:.75rem!important}
+.admin-shell .student-profile-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:24px}
+.admin-shell .student-profile-actions form{margin:0}
+@media(max-width:767.98px){
+ .admin-shell .student-overview-grid{grid-template-columns:1fr;gap:10px}
+ .admin-shell .student-overview-card{padding:14px 16px}
+ .admin-shell .student-toolbar-controls{width:100%;flex-direction:column;align-items:stretch}
+ .admin-shell .student-sort{width:100%}
+ .admin-shell .student-profile-grid{grid-template-columns:1fr}
+ .admin-shell .student-profile-actions{align-items:stretch;flex-direction:column}
+ .admin-shell .student-profile-actions .btn{width:100%}
+ .admin-shell .student-heading .admin-primary-btn{width:100%}
+}
