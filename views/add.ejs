@@ -1,17 +1,13 @@
 <%layout("/layout/adminBoiler.ejs")%>
-    <form method="POST" action="/admin/content">
-      <label for="title"class="form-label" >Title</label>
-  <input type="text" name="title" placeholder="Title" required class="form-control"/>
-  <label for="link"class="form-label" >Video Link</label>
-  <input type="text" name="link" placeholder="Video Link" required class="form-control"/>
-  <label for="index"class="form-label" >Video Index</label>
-  <input type="number" name="index" placeholder="Video Index" required class="form-control"/>
-  <label for="Dis"class="form-label" >Description</label>
-  <textarea name="Dis" placeholder="Description"class="form-control"></textarea>
-  <label for="createdAt"class="form-label" >Date & Time</label>
-  <input type="text" value="<%= new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) %>" disabled class="form-control"/>
-  <br>
-  <button type="submit" class="btn btn-outline-primary offset-2">Add Video</button>
-</form>
-
-    
+<section class="admin-page-heading"><div><span class="admin-eyebrow">LEARNING LIBRARY</span><h1>Add Learning Content</h1><p>Publish a new lesson or video for students.</p></div><a href="/admin/content" class="btn admin-secondary-btn"><i class="fa-solid fa-arrow-left me-2"></i>Back to content</a></section>
+<section class="admin-form-panel admin-panel">
+  <div class="admin-form-intro"><span class="admin-form-icon"><i class="fa-solid fa-circle-plus"></i></span><div><h2>Content information</h2><p>Provide a clear title, video link, display order and description.</p></div></div>
+  <form method="POST" action="/admin/content" class="admin-student-form">
+    <div class="mb-3"><label for="title" class="form-label">Lesson title <span>*</span></label><input id="title" type="text" name="title" placeholder="Enter lesson title" required class="form-control"></div>
+    <div class="mb-3"><label for="link" class="form-label">Video link <span>*</span></label><input id="link" type="url" name="link" placeholder="https://..." required class="form-control"></div>
+    <div class="mb-3"><label for="index" class="form-label">Display index <span>*</span></label><input id="index" type="number" min="1" name="index" placeholder="1" required class="form-control"></div>
+    <div class="mb-3"><label for="Dis" class="form-label">Description</label><textarea id="Dis" name="Dis" placeholder="What will students learn in this lesson?" rows="4" class="form-control"></textarea></div>
+    <div class="form-text">Date and time are recorded automatically when the content is saved.</div>
+    <div class="admin-form-actions"><a href="/admin/content" class="btn admin-secondary-btn">Cancel</a><button type="submit" class="btn admin-primary-btn"><i class="fa-solid fa-cloud-arrow-up me-2"></i>Publish content</button></div>
+  </form>
+</section>
