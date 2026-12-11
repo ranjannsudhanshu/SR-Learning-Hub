@@ -1,13 +1,18 @@
 <%layout("/layout/adminBoiler.ejs")%>
-<section class="admin-page-heading"><div><span class="admin-eyebrow">LEARNING LIBRARY</span><h1>Edit Content</h1><p>Update the section and lesson details.</p></div><a href="/admin/content" class="btn admin-secondary-btn"><i class="fa-solid fa-arrow-left me-2"></i>Back to content</a></section>
+<section class="admin-page-heading"><div><span class="admin-eyebrow">LEARNING LIBRARY</span><h1>Edit Content</h1><p>Change the section, lesson format, video or written content.</p></div><a href="/admin/content" class="btn admin-secondary-btn">Back to content</a></section>
 <section class="admin-form-panel admin-panel">
   <div class="admin-form-intro"><span class="admin-form-icon"><i class="fa-solid fa-pen-to-square"></i></span><div><h2>Update lesson</h2><p>Content ID: <%=tdata._id%></p></div></div>
   <form method="post" action="/admin/<%=tdata._id%>?_method=PUT" class="admin-student-form">
-    <div class="mb-3"><label class="form-label" for="section">Learning section</label><select id="section" class="form-select form-control" name="section" required><% const sections = ["Programming","Web Development","Cybersecurity","Networking","AI & Machine Learning","General"]; %><% sections.forEach((section)=>{ %><option value="<%=section%>" <%=((tdata.section || "General")===section)?"selected":""%>><%=section%></option><% }) %></select></div>
+    <div class="mb-3"><label class="form-label" for="section">Section name</label><input id="section" class="form-control" name="section" maxlength="80" value="<%=tdata.section || 'General'%>" required></div>
     <div class="mb-3"><label class="form-label" for="title">Lesson title</label><input id="title" class="form-control" type="text" name="title" value="<%=tdata.title%>" required></div>
-    <div class="mb-3"><label class="form-label" for="link">Video link</label><input id="link" class="form-control" type="url" name="link" value="<%=tdata.link%>" required></div>
-    <div class="mb-3"><label class="form-label" for="index">Display index</label><input id="index" class="form-control" type="number" min="1" name="index" value="<%=tdata.index%>" required></div>
-    <div class="mb-3"><label class="form-label" for="Dis">Description</label><textarea id="Dis" class="form-control" name="Dis" rows="4"><%=tdata.Dis%></textarea></div>
+    <div class="mb-3"><label class="form-label" for="contentType">Content format</label><select id="contentType" name="contentType" class="form-select form-control"><option value="video" <%=(!tdata.contentType || tdata.contentType==='video')?'selected':''%>>Video lesson</option><option value="text" <%=tdata.contentType==='text'?'selected':''%>>Written lesson</option><option value="mixed" <%=tdata.contentType==='mixed'?'selected':''%>>Video + written lesson</option></select></div>
+    <div class="mb-3" id="videoField"><label class="form-label" for="link">Video URL</label><input id="link" class="form-control" type="url" name="link" value="<%=tdata.link || ''%>" placeholder="Paste YouTube/Vimeo URL"></div>
+    <div class="mb-3" id="writtenField"><label class="form-label" for="content">Written lesson content</label><textarea id="content" class="form-control" name="content" rows="10" placeholder="Write lesson notes here..."><%=tdata.content || ''%></textarea></div>
+    <div class="mb-3"><label class="form-label" for="index">Display order</label><input id="index" class="form-control" type="number" min="1" name="index" value="<%=tdata.index%>" required></div>
+    <div class="mb-3"><label class="form-label" for="Dis">Short description</label><textarea id="Dis" class="form-control" name="Dis" rows="3"><%=tdata.Dis || ''%></textarea></div>
     <div class="admin-form-actions"><a href="/admin/content" class="btn admin-secondary-btn">Cancel</a><button class="btn admin-primary-btn" type="submit">Save changes</button></div>
   </form>
 </section>
+<script>
+(function(){const type=document.getElementById("contentType"),video=document.getElementById("videoField"),written=document.getElementById("writtenField"),link=document.getElementById("link"),content=document.getElementById("content");function sync(){const v=type.value;video.hidden=v==="text";written.hidden=v==="video";link.required=v==="video"||v==="mixed";content.required=v==="text"||v==="mixed";}type.addEventListener("change",sync);sync();})();
+</script>
