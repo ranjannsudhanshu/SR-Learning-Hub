@@ -136,38 +136,11 @@ async function main() {
 }
 
 // ==============================
-// CHANGE PASSWORD (ADMIN + STUDENT)
+// ==============================
+// STUDENT ENQUIRY / DOUBT SUPPORT (PUBLIC + LOGGED-IN)
 // ==============================
 
-app.get("/change-password", isLoggedIn, isAdmin, (req, res) => {
-    res.render("changePassword.ejs", { role: req.session.role, adminUser: req.session.admin, stu: req.session.user });
-});
-app.post("/change-password", isLoggedIn, isAdmin, async (req, res) => {
-    try {
-        const { currentPassword, newPassword, confirmPassword } = req.body;
-        const role = req.session.role;
-        const viewData = { role, adminUser: req.session.admin, stu: req.session.user };
-        const fail = (message, status = 400) => res.status(status).render("changePassword.ejs", { ...viewData, errorMsg: message });
-        if (!currentPassword || !newPassword || !confirmPassword) return fail("Please fill in all password fields.");
-        if (String(newPassword).length < 8) return fail("New password must be at least 8 characters.");
-        if (newPassword !== confirmPassword) return fail("New password and confirmation do not match.");
-        const username = role === "admin" ? req.session.admin?.username : req.session.user?.username;
-        if (!username) return fail("Session expired. Please log in again.", 401);
-        const account = role === "admin" ? await admin.findOne({ username }) : await user.findOne({ username });
-        if (!account) return fail("Account not found. Please log in again.", 404);
-        const valid = isBcryptHash(account.pass) ? await bcrypt.compare(currentPassword, account.pass) : currentPassword === account.pass;
-        if (!valid) return fail("Current password is incorrect.");
-        account.pass = await bcrypt.hash(newPassword, 12);
-        await account.save();
-        return res.render("changePassword.ejs", { ...viewData, successMsg: "Password updated successfully. Your new password is ready to use." });
-    } catch (err) {
-        console.error("Change password error:", err);
-        return res.status(500).send("Unable to change password. Please try again.");
-    }
-});
 
-// ==============================
- // STUDENT ENQUIRY / DOUBT SUPPORT (PUBLIC + LOGGED-IN)
  // ==============================
 
 app.get("/enquiry", (req, res) => {
@@ -176,6 +149,13 @@ app.get("/enquiry", (req, res) => {
         enquirySent: req.query.sent === "1"
     });
 });
+
+// Backward-compatible student doubt URLs
+app.get("/doubt", (req, res) => res.redirect("/enquiry"));
+app.get("/student/doubt", (req, res) => res.redirect("/enquiry"));
+app.post("/doubt", (req, res) => res.redirect(307, "/enquiry"));
+app.post("/student/doubt", (req, res) => res.redirect(307, "/enquiry"));
+
 
 app.post("/enquiry", async (req, res) => {
     try {
