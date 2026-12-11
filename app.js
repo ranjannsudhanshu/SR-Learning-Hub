@@ -141,10 +141,10 @@ async function main() {
 // CHANGE PASSWORD (ADMIN + STUDENT)
 // ==============================
 
-app.get("/change-password", isLoggedIn, (req, res) => {
+app.get("/change-password", isLoggedIn, isAdmin, (req, res) => {
     res.render("changePassword.ejs", { role: req.session.role, adminUser: req.session.admin, stu: req.session.user });
 });
-app.post("/change-password", isLoggedIn, async (req, res) => {
+app.post("/change-password", isLoggedIn, isAdmin, async (req, res) => {
     try {
         const { currentPassword, newPassword, confirmPassword } = req.body;
         const role = req.session.role;
