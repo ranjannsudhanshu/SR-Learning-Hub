@@ -405,48 +405,71 @@ app.get("/admin/add-student", isLoggedIn, isAdmin, (req, res) => {
 app.post("/admin/add-student", isLoggedIn, isAdmin, async (req, res) => {
     try {
         const { username, name, mob, email, pass } = req.body;
+        const formData = {
+            username: String(username || "").trim(),
+            name: String(name || "").trim(),
+            mob: String(mob || "").trim(),
+            email: String(email || "").trim().toLowerCase()
+        };
+        const renderFormError = (message, status = 400) =>
+            res.status(status).render("adminAddStudent.ejs", {
+                errorMsg: message,
+                formData,
+                adminUser: req.session.admin
+            });
 
-        if (!username || !name || !mob || !email || !pass) {
-            return res.status(400).send("All fields are required");
+        if (!formData.username || !formData.name || !formData.mob || !formData.email || !pass) {
+            return renderFormError("Please complete all required fields.");
+        }
+        if (formData.username.length > 40 || formData.name.length > 100) {
+            return renderFormError("Name or username is too long.");
+        }
+        if (!isValidMobile(formData.mob)) {
+            return renderFormError("Enter a valid 10-digit mobile number.");
+        }
+        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(formData.email)) {
+            return renderFormError("Enter a valid email address.");
+        }
+        if (String(pass).length < 8) {
+            return renderFormError("Password must be at least 8 characters long.");
         }
 
-        if (!isValidMobile(mob)) {
-            return res.status(400).send(
-                "Enter a valid 10-digit mobile number"
+        const existing = await user.findOne({
+            $or: [{ username: formData.username }, { email: formData.email }]
+        }).select("_id username email");
+        if (existing) {
+            return renderFormError(
+                existing.username === formData.username
+                    ? "This username is already in use. Choose another."
+                    : "This email address is already registered.",
+                409
             );
         }
 
-        if (String(pass).length < 8) {
-            return res.status(400).render("adminAddStudent.ejs", {
-                errorMsg: "Password must be at least 8 characters long.",
-                adminUser: req.session.admin
-            });
-        }
-
-        const hashedPassword = await bcrypt.hash(pass, 12);
-
         const nstudent = new user({
-            username: username.trim(),
-            name: name.trim(),
-            mob: Number(mob),
-            email: email.trim().toLowerCase(),
-            pass: hashedPassword
+            username: formData.username,
+            name: formData.name,
+            mob: Number(formData.mob),
+            email: formData.email,
+            pass: await bcrypt.hash(pass, 12)
         });
-
         await nstudent.save();
-
-        res.redirect("/admin/alluser");
-
+        return res.redirect("/admin/alluser");
     } catch (err) {
         if (err.code === 11000) {
             return res.status(409).render("adminAddStudent.ejs", {
-                errorMsg: "Username already exists!",
+                errorMsg: "Username or email already exists.",
+                formData: {
+                    username: String(req.body.username || "").trim(),
+                    name: String(req.body.name || "").trim(),
+                    mob: String(req.body.mob || "").trim(),
+                    email: String(req.body.email || "").trim()
+                },
                 adminUser: req.session.admin
             });
         }
-
         console.error("Add student error:", err);
-        res.status(500).send("Unable to add student");
+        return res.status(500).send("Unable to add student. Please try again.");
     }
 });
 
