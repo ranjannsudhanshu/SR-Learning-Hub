@@ -1,51 +1,88 @@
 <%layout("/layout/adminBoiler.ejs")%>
 
 <section class="admin-page-heading">
-    <div>
-        <span class="admin-eyebrow">STUDENT MANAGEMENT</span>
-        <h1>Add New Student</h1>
-        <p>Create a student account for access to SR Learning Hub.</p>
-    </div>
-    <a href="/admin/alluser" class="btn admin-secondary-btn"><i class="fa-solid fa-arrow-left me-2"></i>Back to students</a>
+  <div>
+    <span class="admin-eyebrow">STUDENT MANAGEMENT / NEW ACCOUNT</span>
+    <h1>Add a student</h1>
+    <p>Create secure login credentials for a learner on SR Learning Hub.</p>
+  </div>
+  <a href="/admin/alluser" class="btn admin-secondary-btn"><i class="fa-solid fa-arrow-left me-2"></i>Student directory</a>
 </section>
 
-<section class="admin-form-panel">
-    <div class="admin-form-intro">
-        <span class="admin-form-icon"><i class="fa-solid fa-user-plus"></i></span>
-        <div><h2>Student information</h2><p>Enter the student's details below. Fields marked required must be completed.</p></div>
+<section class="admin-form-panel student-create-panel">
+  <div class="admin-form-intro">
+    <span class="admin-form-icon"><i class="fa-solid fa-user-plus"></i></span>
+    <div><h2>Student details</h2><p>Complete the fields below. All information is required.</p></div>
+  </div>
+
+  <% if (typeof errorMsg !== "undefined" && errorMsg) { %>
+    <div class="alert alert-danger student-form-alert" role="alert"><i class="fa-solid fa-circle-exclamation me-2"></i><%=errorMsg%></div>
+  <% } %>
+
+  <form action="/admin/add-student" method="POST" class="admin-student-form" id="addStudentForm">
+    <div class="student-form-section-title">Personal information</div>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label for="name" class="form-label">Full name <span>*</span></label>
+        <input id="name" type="text" class="form-control" name="name" value="<%=typeof formData !== 'undefined' ? formData.name : ''%>" placeholder="e.g. Rahul Kumar" autocomplete="name" maxlength="100" required>
+      </div>
+      <div class="col-md-6">
+        <label for="email" class="form-label">Email address <span>*</span></label>
+        <input id="email" type="email" class="form-control" name="email" value="<%=typeof formData !== 'undefined' ? formData.email : ''%>" placeholder="student@example.com" autocomplete="email" maxlength="150" required>
+      </div>
+      <div class="col-md-6">
+        <label for="mob" class="form-label">Mobile number <span>*</span></label>
+        <input id="mob" type="tel" class="form-control" name="mob" value="<%=typeof formData !== 'undefined' ? formData.mob : ''%>" placeholder="10-digit mobile number" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" minlength="10" required>
+      </div>
     </div>
 
-    <% if (typeof errorMsg !== "undefined" && errorMsg) { %>
-        <div class="alert alert-danger" role="alert"><i class="fa-solid fa-circle-exclamation me-2"></i><%=errorMsg%></div>
-    <% } %>
+    <div class="student-form-section-title student-form-section-spaced">Login credentials</div>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label for="username" class="form-label">Username <span>*</span></label>
+        <input id="username" type="text" class="form-control" name="username" value="<%=typeof formData !== 'undefined' ? formData.username : ''%>" placeholder="Create a unique username" autocomplete="off" maxlength="40" required>
+      </div>
+      <div class="col-md-6">
+        <label for="pass" class="form-label">Temporary password <span>*</span></label>
+        <div class="student-password-field">
+          <input id="pass" type="password" class="form-control" name="pass" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" required>
+          <button type="button" id="toggleStudentPassword" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
+        </div>
+        <div class="form-text">Password is securely encrypted before it is saved.</div>
+      </div>
+    </div>
 
-    <form action="/admin/add-student" method="POST" class="admin-student-form">
-        <div class="row g-3">
-            <div class="col-md-6">
-                <label for="name" class="form-label">Full name <span>*</span></label>
-                <input id="name" type="text" class="form-control" name="name" placeholder="Enter student's full name" autocomplete="name" maxlength="100" required>
-            </div>
-            <div class="col-md-6">
-                <label for="username" class="form-label">Username <span>*</span></label>
-                <input id="username" type="text" class="form-control" name="username" placeholder="Create a login username" autocomplete="off" maxlength="40" required>
-            </div>
-            <div class="col-md-6">
-                <label for="email" class="form-label">Email address <span>*</span></label>
-                <input id="email" type="email" class="form-control" name="email" placeholder="student@example.com" autocomplete="email" required>
-            </div>
-            <div class="col-md-6">
-                <label for="mob" class="form-label">Mobile number <span>*</span></label>
-                <input id="mob" type="tel" class="form-control" name="mob" placeholder="10-digit mobile number" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" minlength="10" required>
-            </div>
-            <div class="col-12">
-                <label for="pass" class="form-label">Temporary password <span>*</span></label>
-                <input id="pass" type="password" class="form-control" name="pass" placeholder="Create a temporary password" autocomplete="new-password" minlength="8" required>
-                <div class="form-text">Use at least 8 characters. Share login credentials securely with the student.</div>
-            </div>
-        </div>
-        <div class="admin-form-actions">
-            <a href="/admin/alluser" class="btn admin-secondary-btn">Cancel</a>
-            <button type="submit" class="btn admin-primary-btn"><i class="fa-solid fa-user-check me-2"></i>Create Student</button>
-        </div>
-    </form>
+    <div class="student-security-note"><i class="fa-solid fa-lock"></i><span><strong>Account security</strong><small>Never share student passwords in public groups or messages.</small></span></div>
+    <div class="admin-form-actions">
+      <a href="/admin/alluser" class="btn admin-secondary-btn">Cancel</a>
+      <button type="submit" class="btn admin-primary-btn" id="createStudentButton"><i class="fa-solid fa-user-check me-2"></i>Create student account</button>
+    </div>
+  </form>
 </section>
+
+<script>
+(() => {
+  const password = document.getElementById("pass");
+  const toggle = document.getElementById("toggleStudentPassword");
+  const form = document.getElementById("addStudentForm");
+  const submit = document.getElementById("createStudentButton");
+  toggle?.addEventListener("click", () => {
+    const show = password.type === "password";
+    password.type = show ? "text" : "password";
+    toggle.innerHTML = show ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
+    toggle.setAttribute("aria-label", show ? "Hide password" : "Show password");
+  });
+  form?.addEventListener("submit", event => {
+    if (password.value.length < 8) {
+      event.preventDefault();
+      password.setCustomValidity("Password must contain at least 8 characters.");
+      password.reportValidity();
+      return;
+    }
+    password.setCustomValidity("");
+    submit.disabled = true;
+    submit.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Creating account...';
+  });
+  password?.addEventListener("input", () => password.setCustomValidity(""));
+})();
+</script>
