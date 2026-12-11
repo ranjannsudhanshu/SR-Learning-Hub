@@ -42,11 +42,7 @@
               </div>
               <div class="student-course-body">
                 <span class="student-course-label"><%=section.toUpperCase()%></span>
-                <div class="d-flex flex-wrap gap-1 mt-2">
-                  <% if(lesson.link){ %><span class="badge text-bg-primary">Video</span><% } %>
-                  <% if(lesson.content){ %><span class="badge text-bg-success">Notes</span><% } %>
-                  <% if(lesson.pdfUrl){ %><span class="badge text-bg-danger">PDF</span><% } %>
-                </div>
+                <span class="badge text-bg-primary mt-2">Video lesson</span>
                 <h3><%=lesson.title%></h3>
                 <p><%=lesson.Dis ? String(lesson.Dis).slice(0,115) : "Open this lesson to view the learning material."%><%=lesson.Dis && String(lesson.Dis).length>115?"…":""%></p>
                 <span class="student-course-link">Start learning <i class="fa-solid fa-arrow-right"></i></span>
