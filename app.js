@@ -36,22 +36,24 @@ app.set("views", path.join(__dirname, "views"));
 
 app.use(express.static(path.join(__dirname, "public")));
 
-// PDF uploads: PDF files only, maximum 20 MB.
-const uploadDir = path.join(__dirname, "public", "uploads");
-fs.mkdirSync(uploadDir, { recursive: true });
-const pdfStorage = multer.diskStorage({
-    destination: (_req, _file, cb) => cb(null, uploadDir),
+// Video uploads: MP4, WebM and OGG files up to 200 MB.
+const videoUploadDir = path.join(__dirname, "public", "uploads", "videos");
+fs.mkdirSync(videoUploadDir, { recursive: true });
+const videoStorage = multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, videoUploadDir),
     filename: (_req, file, cb) => {
-        const base = path.basename(file.originalname, path.extname(file.originalname)).replace(/[^a-zA-Z0-9_-]/g, "-").slice(0, 70) || "lesson";
-        cb(null, base + "-" + Date.now() + "-" + crypto.randomBytes(5).toString("hex") + ".pdf");
+        const ext = path.extname(file.originalname).toLowerCase();
+        const base = path.basename(file.originalname, ext).replace(/[^a-zA-Z0-9_-]/g, "-").slice(0, 70) || "lesson-video";
+        cb(null, base + "-" + Date.now() + "-" + crypto.randomBytes(5).toString("hex") + ext);
     }
 });
-const pdfUpload = multer({
-    storage: pdfStorage,
-    limits: { fileSize: 20 * 1024 * 1024, files: 1 },
+const videoUpload = multer({
+    storage: videoStorage,
+    limits: { fileSize: 200 * 1024 * 1024, files: 1 },
     fileFilter: (_req, file, cb) => {
-        const ok = file.mimetype === "application/pdf" && path.extname(file.originalname).toLowerCase() === ".pdf";
-        cb(ok ? null : new Error("Only PDF files are allowed."), ok);
+        const ok = [".mp4", ".webm", ".ogg", ".ogv"].includes(path.extname(file.originalname).toLowerCase()) &&
+            ["video/mp4", "video/webm", "video/ogg"].includes(file.mimetype);
+        cb(ok ? null : new Error("Only MP4, WebM or OGG video files are allowed."), ok);
     }
 });
 app.use(express.urlencoded({ extended: true }));
@@ -655,28 +657,24 @@ app.get("/admin/add-vid", isLoggedIn, isAdmin, (req, res) => {
 // ADD VIDEO / CONTENT
 // ==============================
 
-app.post("/admin/content", isLoggedIn, isAdmin, pdfUpload.single("pdfFile"), async (req, res) => {
+app.post("/admin/content", isLoggedIn, isAdmin, videoUpload.single("videoFile"), async (req, res) => {
     try {
         const title = String(req.body.title || "").trim();
         const section = String(req.body.section || "").trim();
-        const link = String(req.body.link || "").trim();
-        const content = String(req.body.content || "").trim();
-        const contentType = ["video", "text", "mixed", "document", "video-pdf"].includes(req.body.contentType) ? req.body.contentType : "video";
-        const pdfUrl = req.file ? "/uploads/" + req.file.filename : String(req.body.pdfUrl || "").trim();
-        const pdfName = req.file ? req.file.originalname : (pdfUrl ? path.basename(pdfUrl.split("?")[0]) : "");
-        if (!title || !section || !req.body.index || section.length > 80) return res.status(400).send("Enter title, section (up to 80 characters), and display order.");
-        if (contentType === "video" && !link) return res.status(400).send("Add a video URL.");
-        if (contentType === "text" && !content) return res.status(400).send("Add written lesson notes.");
-        if (contentType === "document" && !pdfUrl) return res.status(400).send("Upload a PDF or add an online PDF URL.");
-        if (contentType === "mixed" && (!link || !content)) return res.status(400).send("Add both a video URL and written notes.");
-        if (contentType === "video-pdf" && (!link || !content || !pdfUrl)) return res.status(400).send("Add a video, written notes and a PDF.");
-        await new data({ title, section, link, content, contentType, pdfUrl, pdfName, index: Number(req.body.index), Dis: String(req.body.Dis || "").trim() }).save();
+        let link = String(req.body.link || "").trim();
+        if (req.file) link = "/uploads/videos/" + req.file.filename;
+        if (!title || !section || !req.body.index || section.length > 80 || !link) return res.status(400).send("Enter section, video title, display order and a video URL or upload a video file.");
+        await new data({ title, section, link, contentType: "video", content: "", index: Number(req.body.index), Dis: String(req.body.Dis || "").trim() }).save();
         res.redirect("/admin/content");
     } catch (err) {
-        console.error("Add content error:", err);
-        res.status(500).send(err.message || "Unable to save content. Check the server terminal for details.");
+        console.error("Add video error:", err);
+        res.status(500).send(err.message || "Unable to save video.");
     }
 });
+
+// ==============================
+// EDIT CONTENT PAGE
+
 
 // ==============================
 // EDIT CONTENT PAGE
@@ -709,32 +707,27 @@ app.get("/admin/edit/:id", isLoggedIn, isAdmin, async (req, res) => {
 // UPDATE CONTENT
 // ==============================
 
-app.put("/admin/:id", isLoggedIn, isAdmin, pdfUpload.single("pdfFile"), async (req, res) => {
+app.put("/admin/:id", isLoggedIn, isAdmin, videoUpload.single("videoFile"), async (req, res) => {
     try {
         const title = String(req.body.title || "").trim();
         const section = String(req.body.section || "").trim();
-        const link = String(req.body.link || "").trim();
-        const content = String(req.body.content || "").trim();
-        const contentType = ["video", "text", "mixed", "document", "video-pdf"].includes(req.body.contentType) ? req.body.contentType : "video";
+        let link = String(req.body.link || "").trim();
         const existing = await data.findById(req.params.id);
-        if (!existing) return res.status(404).send("Content not found.");
-        let pdfUrl = existing.pdfUrl || "";
-        let pdfName = existing.pdfName || "";
-        if (req.file) { pdfUrl = "/uploads/" + req.file.filename; pdfName = req.file.originalname; }
-        else if (String(req.body.pdfUrl || "").trim()) { pdfUrl = String(req.body.pdfUrl).trim(); pdfName = path.basename(pdfUrl.split("?")[0]) || "Learning PDF"; }
-        if (!title || !section || !req.body.index || section.length > 80) return res.status(400).send("Enter title, section (up to 80 characters), and display order.");
-        if (contentType === "video" && !link) return res.status(400).send("Add a video URL.");
-        if (contentType === "text" && !content) return res.status(400).send("Add written lesson notes.");
-        if (contentType === "document" && !pdfUrl) return res.status(400).send("Upload a PDF or add an online PDF URL.");
-        if (contentType === "mixed" && (!link || !content)) return res.status(400).send("Add both a video URL and written notes.");
-        if (contentType === "video-pdf" && (!link || !content || !pdfUrl)) return res.status(400).send("Add a video, written notes and a PDF.");
-        await data.findByIdAndUpdate(req.params.id, { title, section, link, content, contentType, pdfUrl, pdfName, index: Number(req.body.index), Dis: String(req.body.Dis || "").trim() }, { runValidators: true });
+        if (!existing) return res.status(404).send("Video lesson not found.");
+        if (req.file) link = "/uploads/videos/" + req.file.filename;
+        else if (!link) link = existing.link || "";
+        if (!title || !section || !req.body.index || section.length > 80 || !link) return res.status(400).send("Enter section, video title, display order and a video URL or upload a video file.");
+        await data.findByIdAndUpdate(req.params.id, { title, section, link, contentType: "video", content: "", index: Number(req.body.index), Dis: String(req.body.Dis || "").trim() }, { runValidators: true });
         res.redirect("/admin/content");
     } catch (err) {
-        console.error("Update content error:", err);
-        res.status(500).send(err.message || "Unable to update content");
+        console.error("Update video error:", err);
+        res.status(500).send(err.message || "Unable to update video.");
     }
 });
+
+// ==============================
+// CONTENT DETAILS
+
 
 // ==============================
 // CONTENT DETAILS
@@ -1023,30 +1016,31 @@ app.post("/admin/user/request/:id", isLoggedIn, isAdmin, async (req, res) => {
 // ==============================
 
 app.get("/register", (req, res) => {
-    res.render("registerStu.ejs");
+    res.render("registerStu.ejs", { formData: {} });
 });
 
-// ==============================
-// STUDENT REGISTRATION REQUEST
-// ==============================
-
+// Registration requests are reviewed by Admin, who creates the final student password.
 app.post("/register", async (req, res) => {
+    const formData = {
+        username: String(req.body.username || "").trim(),
+        name: String(req.body.name || "").trim(),
+        mob: String(req.body.mob || "").trim(),
+        email: String(req.body.email || "").trim().toLowerCase()
+    };
+    const renderError = (errorMsg, status = 400) => res.status(status).render("registerStu.ejs", { errorMsg, formData });
     try {
-        const newReq = new idRequest(req.body);
-
-        await newReq.save();
-
-        res.redirect("/");
-
+        if (!formData.username || !formData.name || !formData.mob || !formData.email) return renderError("Please complete all fields.");
+        if (formData.username.length < 3 || formData.username.length > 40 || formData.name.length > 100) return renderError("Username must be 3–40 characters and name must be under 100 characters.");
+        if (!isValidMobile(formData.mob)) return renderError("Enter a valid 10-digit mobile number.");
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) return renderError("Enter a valid email address.");
+        if (await user.findOne({ $or: [{ username: formData.username }, { email: formData.email }] })) return renderError("This username or email is already registered.", 409);
+        if (await idRequest.findOne({ $or: [{ username: formData.username }, { email: formData.email }] })) return renderError("A request with this username or email is already pending.", 409);
+        const placeholderPassword = await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 12);
+        await idRequest.create({ ...formData, mob: Number(formData.mob), pass: placeholderPassword, aprove: false });
+        return res.render("registerStu.ejs", { successMsg: "Your registration request has been submitted. Admin will review it and provide your student login details.", formData: {} });
     } catch (err) {
-        if (err.code === 11000) {
-            return res.render("registerStu.ejs", {
-                errorMsg: "Username already exists!"
-            });
-        }
-
-        console.error(err);
-        res.status(500).send("Something went wrong");
+        console.error("Student registration error:", err);
+        return renderError("We could not submit your request. Please try again.", 500);
     }
 });
 
@@ -1058,29 +1052,33 @@ app.get("/play/:id", isLoggedIn, isUser, async (req, res) => {
     try {
         const detail = await data.findById(req.params.id);
         const stu = req.session.user;
-        if (!detail) return res.status(404).send("Content not found");
+        if (!detail) return res.status(404).send("Video lesson not found.");
         let videoEmbedUrl = "";
         const rawLink = String(detail.link || "").trim();
-        try {
-            const parsed = new URL(rawLink);
-            const host = parsed.hostname.replace(/^www\./, "").toLowerCase();
-            let videoId = "";
-            if (host === "youtu.be") videoId = parsed.pathname.split("/").filter(Boolean)[0] || "";
-            else if (["youtube.com", "m.youtube.com", "youtube-nocookie.com"].includes(host)) {
-                videoId = parsed.searchParams.get("v") || (parsed.pathname.match(/\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})/) || [])[1] || "";
-            }
-            if (/^[A-Za-z0-9_-]{11}$/.test(videoId)) videoEmbedUrl = "https://www.youtube-nocookie.com/embed/" + videoId;
-            else if (host === "vimeo.com" || host === "player.vimeo.com") {
-                const match = parsed.pathname.match(/\/(?:video\/)?(\d+)/);
-                if (match) videoEmbedUrl = "https://player.vimeo.com/video/" + match[1];
-            }
-        } catch (_urlError) { videoEmbedUrl = ""; }
+        if (rawLink && !rawLink.startsWith("/uploads/videos/")) {
+            try {
+                const parsed = new URL(rawLink);
+                const host = parsed.hostname.replace(/^www\./, "").toLowerCase();
+                let videoId = "";
+                if (host === "youtu.be") videoId = parsed.pathname.split("/").filter(Boolean)[0] || "";
+                else if (["youtube.com", "m.youtube.com", "youtube-nocookie.com"].includes(host)) videoId = parsed.searchParams.get("v") || (parsed.pathname.match(/\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})/) || [])[1] || "";
+                if (/^[A-Za-z0-9_-]{11}$/.test(videoId)) videoEmbedUrl = "https://www.youtube-nocookie.com/embed/" + videoId;
+                else if (host === "vimeo.com" || host === "player.vimeo.com") {
+                    const match = parsed.pathname.match(/\/(?:video\/)?(\d+)/);
+                    if (match) videoEmbedUrl = "https://player.vimeo.com/video/" + match[1];
+                }
+            } catch (_urlError) { videoEmbedUrl = ""; }
+        }
         res.render("play.ejs", { detail, stu, videoEmbedUrl });
     } catch (err) {
         console.error("Play lesson error:", err);
-        res.status(500).send("Unable to load lesson");
+        res.status(500).send("Unable to load video lesson");
     }
 });
+
+// ==============================
+// STUDENT PROFILE
+
 
 // ==============================
 // STUDENT PROFILE
