@@ -1,18 +1,13 @@
 <%layout("/layout/studentLoginBoiler.ejs")%>
-
 <div class="student-back-row"><a href="/"><i class="fa-solid fa-arrow-left me-2"></i>Back to my lessons</a><span>LEARNING ROOM</span></div>
 <section class="student-video-panel">
-  <div class="student-video-heading">
-    <span class="student-kicker">NOW LEARNING</span>
-    <h1><%=detail.title%></h1>
-    <p>Take your time, focus on the lesson, and enjoy learning.</p>
-  </div>
-  <div class="student-video-frame">
-    <iframe src="<%=detail.link%>" title="<%=detail.title%>" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-  </div>
-  <div class="student-lesson-description">
-    <span class="student-description-icon"><i class="fa-solid fa-book-open"></i></span>
-    <div><h2>About this lesson</h2><p><%=detail.Dis || "No description has been added for this lesson yet."%></p></div>
-  </div>
+  <div class="student-video-heading"><span class="student-kicker"><%=detail.section || 'LEARNING ROOM'%></span><h1><%=detail.title%></h1><p><%=detail.Dis || "Take your time and learn at your own pace."%></p></div>
+  <% if (detail.contentType !== "text" && detail.link) { %>
+    <div class="student-video-frame"><iframe src="<%=videoEmbedUrl || detail.link%>" title="<%=detail.title%>" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+  <% } %>
+  <% if (detail.contentType === "text" || detail.contentType === "mixed" || detail.content) { %>
+    <article class="student-lesson-description" style="display:block"><h2><i class="fa-solid fa-book-open me-2"></i>Lesson notes</h2><div style="white-space:pre-wrap;line-height:1.8"><%=detail.content%></div></article>
+  <% } %>
+  <div class="student-lesson-description"><div><h2>About this lesson</h2><p><%=detail.Dis || "No short description has been added."%></p></div></div>
   <div class="student-video-footer"><span><i class="fa-solid fa-circle-check me-2"></i>Keep going — every lesson counts.</span><a href="/">Explore more lessons <i class="fa-solid fa-arrow-right ms-1"></i></a></div>
 </section>
