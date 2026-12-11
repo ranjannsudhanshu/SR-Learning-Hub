@@ -61,5 +61,12 @@
             <span><strong>Review requests</strong><small>Check new student registration requests.</small></span>
             <i class="fa-solid fa-arrow-up-right-from-square action-arrow"></i>
         </a>
+        <% if (adminUser.role === "superadmin") { %>
+        <a href="/super-admin/admins" class="admin-action-card">
+            <span class="admin-action-icon"><i class="fa-solid fa-user-shield"></i></span>
+            <span><strong>Admin Management</strong><small>Create and manage administrator accounts.</small></span>
+            <i class="fa-solid fa-arrow-up-right-from-square action-arrow"></i>
+        </a>
+        <% } %>
     </div>
 </section>
