@@ -427,7 +427,7 @@ app.post("/admin/add-student", isLoggedIn, isAdmin, async (req, res) => {
         if (!isValidMobile(formData.mob)) {
             return renderFormError("Enter a valid 10-digit mobile number.");
         }
-        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(formData.email)) {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
             return renderFormError("Enter a valid email address.");
         }
         if (String(pass).length < 8) {
