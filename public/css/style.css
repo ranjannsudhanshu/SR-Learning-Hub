@@ -274,3 +274,28 @@ tfoot td{font-weight:bold;}
     .admin-shell .admin-form-actions{flex-direction:column-reverse;}
     .admin-shell .admin-form-actions .btn{width:100%;}
 }
+
+.admin-shell .student-profile-panel{max-width:850px;}
+.admin-shell .student-profile-header{
+    display:flex;align-items:center;gap:15px;padding-bottom:22px;
+    border-bottom:1px solid var(--admin-line);
+}
+.admin-shell .student-profile-avatar{
+    display:grid;place-items:center;flex:0 0 58px;height:58px;border-radius:18px;
+    background:#eef0ff;color:var(--admin-primary);font-size:1.45rem;font-weight:800;
+}
+.admin-shell .student-profile-header h2{margin:0;color:var(--admin-ink);font-size:1.25rem;font-weight:800;}
+.admin-shell .student-profile-header p{margin:5px 0 0;color:var(--admin-muted);font-size:.86rem;}
+.admin-shell .student-profile-grid{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 25px;padding:10px 0;
+}
+.admin-shell .student-profile-grid>div{
+    display:flex;flex-direction:column;gap:6px;padding:17px 0;border-bottom:1px solid #edf0f5;
+}
+.admin-shell .student-profile-grid span{color:var(--admin-muted);font-size:.76rem;font-weight:650;}
+.admin-shell .student-profile-grid strong{color:#2c3953;font-size:.9rem;font-weight:700;overflow-wrap:anywhere;}
+.admin-shell .student-profile-grid .student-id-field{grid-column:1/-1;}
+@media(max-width:575.98px){
+    .admin-shell .student-profile-grid{grid-template-columns:1fr;}
+    .admin-shell .student-profile-grid .student-id-field{grid-column:auto;}
+}
