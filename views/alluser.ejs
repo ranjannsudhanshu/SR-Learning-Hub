@@ -1,26 +1,71 @@
-<%layout("/layout/adminBoiler.ejs")%>
+<section class="admin-page-heading">
     <div>
-        <table>
-            
-            <thead><tr>
-                <th>Username</th>
-                <th>Mobile No</th>
-            </tr></thead>
-            <tbody>
-        
-            <%for(user of stu){%>
-                
-                 <tr>
-                        <th><a href="/user/details/<%=user.id%>"><%=user.username%></a></th>
-                        <th><a href="/user/details/<%=user.id%>"><%=user.mob%></a></th>
-                        
-                    </tr>
-                
-                
-                <%}%>
-                </tbody>
-        
-        </table>
-        
+        <span class="admin-eyebrow">STUDENT MANAGEMENT</span>
+        <h1>All Students</h1>
+        <p>View student accounts and open a profile to see more details.</p>
     </div>
-    
+    <a href="/admin/add-student" class="btn admin-primary-btn"><i class="fa-solid fa-user-plus me-2"></i>Add Student</a>
+</section>
+
+<section class="admin-panel">
+    <div class="admin-panel-toolbar">
+        <div>
+            <h2>Student directory</h2>
+            <span class="admin-muted"><%=stu.length%> student account<%=stu.length === 1 ? "" : "s"%></span>
+        </div>
+        <div class="admin-search-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" id="studentSearch" class="form-control" placeholder="Search name, username or mobile..." aria-label="Search students">
+        </div>
+    </div>
+
+    <% if (!stu.length) { %>
+        <div class="admin-empty-state">
+            <span><i class="fa-solid fa-user-graduate"></i></span>
+            <h3>No students added yet</h3>
+            <p>Add your first student to start managing the student directory.</p>
+            <a href="/admin/add-student" class="btn admin-primary-btn">Add first student</a>
+        </div>
+    <% } else { %>
+        <div class="table-responsive">
+            <table class="table admin-student-table align-middle mb-0" id="studentTable">
+                <thead><tr><th>Student</th><th>Username</th><th>Mobile</th><th class="text-end">Action</th></tr></thead>
+                <tbody>
+                <% stu.forEach((student) => { %>
+                    <tr class="student-row">
+                        <td>
+                            <div class="student-cell">
+                                <span class="student-avatar"><%=String(student.name || "S").trim().charAt(0).toUpperCase()%></span>
+                                <span><strong><%=student.name%></strong><small><%=student.email%></small></span>
+                            </div>
+                        </td>
+                        <td><span class="admin-username"><%=student.username%></span></td>
+                        <td><%=student.mob%></td>
+                        <td class="text-end"><a class="btn admin-view-btn" href="/user/details/<%=student._id%>">View profile <i class="fa-solid fa-arrow-right ms-1"></i></a></td>
+                    </tr>
+                <% }) %>
+                </tbody>
+            </table>
+        </div>
+        <div id="studentNoResults" class="admin-no-results d-none">No students match your search.</div>
+    <% } %>
+</section>
+
+<script>
+(() => {
+    const search = document.getElementById("studentSearch");
+    const rows = Array.from(document.querySelectorAll(".student-row"));
+    const noResults = document.getElementById("studentNoResults");
+    if (!search) return;
+    search.addEventListener("input", () => {
+        const query = search.value.trim().toLowerCase();
+        let visible = 0;
+        rows.forEach((row) => {
+            const match = row.textContent.toLowerCase().includes(query);
+            row.classList.toggle("d-none", !match);
+            if (match) visible++;
+        });
+        if (noResults) noResults.classList.toggle("d-none", visible !== 0);
+    });
+})();
+</script>
