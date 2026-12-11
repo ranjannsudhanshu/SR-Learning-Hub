@@ -15,9 +15,9 @@
 </section>
 
 <section class="student-stats-row">
-  <article class="student-stat-card"><span class="student-stat-icon"><i class="fa-solid fa-book-open"></i></span><div><small>Available lessons</small><strong><%=allData.length%></strong></div></article>
-  <article class="student-stat-card"><span class="student-stat-icon stat-icon-green"><i class="fa-solid fa-user-graduate"></i></span><div><small>Your account</small><strong>Active</strong></div></article>
-  <article class="student-stat-card"><span class="student-stat-icon stat-icon-orange"><i class="fa-solid fa-bolt"></i></span><div><small>Learning mode</small><strong>Self-paced</strong></div></article>
+  <article class="student-stat-card"><a class="student-stat-icon-link" href="#learning-library"><span class="student-stat-icon"><i class="fa-solid fa-book-open"></i></span></a><div><small>Available lessons</small><strong><%=allData.length%></strong></div></article>
+  <article class="student-stat-card"><a class="student-stat-icon-link" href="/Profile/<%=student.username%>"><span class="student-stat-icon stat-icon-green"><i class="fa-solid fa-user-graduate"></i></span></a><div><small>Your account</small><strong>Active</strong></div></article>
+  <article class="student-stat-card"><a class="student-stat-icon-link" href="#learning-library"><span class="student-stat-icon stat-icon-orange"><i class="fa-solid fa-bolt"></i></span></a><div><small>Learning mode</small><strong>Self-paced</strong></div></article>
 </section>
 
 <section class="student-library-section" id="learning-library">
