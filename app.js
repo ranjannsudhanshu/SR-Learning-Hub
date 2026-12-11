@@ -670,6 +670,7 @@ app.post("/admin/content", isLoggedIn, isAdmin, lessonUpload.fields([{ name: "vi
         let pdfUrl = String(req.body.pdfUrl || "").trim();
         const videoFile = req.files?.videoFile?.[0];
         const pdfFile = req.files?.pdfFile?.[0];
+        if (pdfFile && pdfFile.size > 25 * 1024 * 1024) { fs.unlink(pdfFile.path, () => {}); return res.status(400).send("PDF file must be 25 MB or smaller."); }
         if (videoFile) link = "/uploads/videos/" + videoFile.filename;
         if (pdfFile) pdfUrl = "/uploads/pdfs/" + pdfFile.filename;
         if (!title || !section || !req.body.index || section.length > 80 || (!link && !pdfUrl)) return res.status(400).send("Enter section, title, display order and at least one video or PDF.");
@@ -726,6 +727,7 @@ app.put("/admin/:id", isLoggedIn, isAdmin, lessonUpload.fields([{ name: "videoFi
         if (!existing) return res.status(404).send("Lesson not found.");
         const videoFile = req.files?.videoFile?.[0];
         const pdfFile = req.files?.pdfFile?.[0];
+        if (pdfFile && pdfFile.size > 25 * 1024 * 1024) { fs.unlink(pdfFile.path, () => {}); return res.status(400).send("PDF file must be 25 MB or smaller."); }
         if (videoFile) link = "/uploads/videos/" + videoFile.filename;
         else if (!link) link = existing.link || "";
         if (pdfFile) pdfUrl = "/uploads/pdfs/" + pdfFile.filename;
