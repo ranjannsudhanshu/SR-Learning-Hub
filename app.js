@@ -12,6 +12,7 @@ const data = require("./modles/data.js");
 const user = require("./modles/user.js");
 const admin = require("./modles/admin.js");
 const idRequest = require("./modles/request.js");
+const Enquiry = require("./modles/enquiry.js");
 
 const path = require("path");
 const methodOverride = require("method-override");
@@ -164,6 +165,52 @@ app.post("/change-password", isLoggedIn, async (req, res) => {
     } catch (err) {
         console.error("Change password error:", err);
         return res.status(500).send("Unable to change password. Please try again.");
+    }
+});
+
+// ==============================
+ // STUDENT ENQUIRY / DOUBT SUPPORT (PUBLIC + LOGGED-IN)
+ // ==============================
+
+app.get("/enquiry", (req, res) => {
+    res.render("enquiry.ejs", {
+        stu: req.session.user || null,
+        enquirySent: req.query.sent === "1"
+    });
+});
+
+app.post("/enquiry", async (req, res) => {
+    try {
+        const name = String(req.body.name || req.session.user?.name || "").trim();
+        const email = String(req.body.email || req.session.user?.email || "").trim().toLowerCase();
+        const topic = String(req.body.topic || "").trim();
+        const message = String(req.body.message || "").trim();
+
+        if (!name || !email || !topic || !message) {
+            return res.status(400).render("enquiry.ejs", {
+                stu: req.session.user || null,
+                errorMsg: "Please complete all fields."
+            });
+        }
+        if (name.length > 100 || email.length > 160 || topic.length > 120 || message.length > 5000) {
+            return res.status(400).render("enquiry.ejs", {
+                stu: req.session.user || null,
+                errorMsg: "One or more fields are too long. Please shorten your message."
+            });
+        }
+
+        await Enquiry.create({
+            name, email,
+            username: req.session.user?.username || "",
+            topic, message
+        });
+        return res.redirect("/enquiry?sent=1");
+    } catch (err) {
+        console.error("Student enquiry error:", err);
+        return res.status(500).render("enquiry.ejs", {
+            stu: req.session.user || null,
+            errorMsg: "Your enquiry could not be submitted. Please try again."
+        });
     }
 });
 
