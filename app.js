@@ -108,27 +108,47 @@ function isValidMobile(mob) {
     return /^\d{10}$/.test(String(mob || ""));
 }
 
-function getVideoEmbedUrl(rawUrl) {
+function getYouTubeVideoId(rawUrl) {
     try {
         const parsed = new URL(String(rawUrl || "").trim());
         if (!["http:", "https:"].includes(parsed.protocol)) return "";
-        const host = parsed.hostname.replace(/^www\./, "").toLowerCase();
+        const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
         let videoId = "";
-        if (host === "youtu.be") videoId = parsed.pathname.split("/").filter(Boolean)[0] || "";
-        else if (["youtube.com", "m.youtube.com", "music.youtube.com", "youtube-nocookie.com"].includes(host)) {
+        if (host === "youtu.be") {
+            videoId = parsed.pathname.split("/").filter(Boolean)[0] || "";
+        } else if (host === "youtube.com" || host.endsWith(".youtube.com") || host === "youtube-nocookie.com" || host.endsWith(".youtube-nocookie.com")) {
             videoId = parsed.searchParams.get("v") || "";
             if (!videoId) {
-                const match = parsed.pathname.match(/\/(?:embed|shorts|live|v)\/([A-Za-z0-9_-]{11})/);
+                const match = parsed.pathname.match(/\/(?:embed|shorts|live|v)\/([A-Za-z0-9_-]{11})(?:[/?]|$)/);
                 videoId = match ? match[1] : "";
             }
         }
-        if (/^[A-Za-z0-9_-]{11}$/.test(videoId)) return "https://www.youtube.com/embed/" + videoId + "?rel=0";
+        return /^[A-Za-z0-9_-]{11}$/.test(videoId) ? videoId : "";
+    } catch (_) {
+        return "";
+    }
+}
+
+function getVideoEmbedUrl(rawUrl) {
+    const youtubeId = getYouTubeVideoId(rawUrl);
+    if (youtubeId) return "https://www.youtube-nocookie.com/embed/" + youtubeId + "?rel=0&playsinline=1";
+    try {
+        const parsed = new URL(String(rawUrl || "").trim());
+        const host = parsed.hostname.replace(/^www\./, "").toLowerCase();
         if (host === "vimeo.com" || host === "player.vimeo.com") {
             const match = parsed.pathname.match(/\/(?:video\/)?(\d+)/);
             if (match) return "https://player.vimeo.com/video/" + match[1];
         }
     } catch (_) {}
     return "";
+}
+
+function normalizeVideoLink(rawUrl) {
+    const value = String(rawUrl || "").trim();
+    if (!value) return "";
+    const youtubeId = getYouTubeVideoId(value);
+    if (youtubeId) return "https://www.youtube.com/watch?v=" + youtubeId;
+    return value;
 }
 
 function getVideoMimeType(rawUrl) {
@@ -696,7 +716,7 @@ app.post("/admin/content", isLoggedIn, isAdmin, lessonUpload.fields([{ name: "vi
     try {
         const title = String(req.body.title || "").trim();
         const section = String(req.body.section || "").trim();
-        let link = String(req.body.link || "").trim();
+        let link = normalizeVideoLink(req.body.link);
         let pdfUrl = String(req.body.pdfUrl || "").trim();
         const videoFile = req.files?.videoFile?.[0];
         const pdfFile = req.files?.pdfFile?.[0];
@@ -751,7 +771,7 @@ app.put("/admin/:id", isLoggedIn, isAdmin, lessonUpload.fields([{ name: "videoFi
     try {
         const title = String(req.body.title || "").trim();
         const section = String(req.body.section || "").trim();
-        let link = String(req.body.link || "").trim();
+        let link = normalizeVideoLink(req.body.link);
         let pdfUrl = String(req.body.pdfUrl || "").trim();
         const existing = await data.findById(req.params.id);
         if (!existing) return res.status(404).send("Lesson not found.");
