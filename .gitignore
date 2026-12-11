@@ -15,3 +15,7 @@ pnpm-debug.log*
 # Uploaded learning videos are stored locally and excluded from Git
 public/uploads/videos/*
 !public/uploads/videos/.gitkeep
+
+# Uploaded lesson PDFs are stored locally and excluded from Git
+public/uploads/pdfs/*
+!public/uploads/pdfs/.gitkeep
