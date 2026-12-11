@@ -2,10 +2,10 @@
 <div class="student-back-row"><a href="/"><i class="fa-solid fa-arrow-left me-2"></i>Back to my lessons</a><span>LEARNING ROOM</span></div>
 <section class="student-video-panel">
 <div class="student-video-heading"><span class="student-kicker"><%=detail.section || 'LEARNING ROOM'%></span><h1><%=detail.title%></h1><p><%=detail.Dis || "Take your time and learn at your own pace."%></p></div>
-<% if(detail.link && videoMimeType){ %>
+<% if(detail.link && typeof videoMimeType !== 'undefined' && videoMimeType){ %>
 <div class="student-video-frame"><video controls playsinline preload="metadata" style="display:block;width:100%;height:100%;max-height:75vh;background:#000"><source src="<%=detail.link%>" type="<%=videoMimeType%>">Your browser does not support this video format.</video></div>
 <p class="mt-2 text-muted small">If playback fails, the file may use an unsupported codec. MP4 encoded with H.264 video and AAC audio is recommended.</p>
-<% } else if(videoEmbedUrl){ %>
+<% } else if(typeof videoEmbedUrl !== 'undefined' && videoEmbedUrl){ %>
 <div class="student-video-frame"><iframe src="<%=videoEmbedUrl%>" title="<%=detail.title%>" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="origin" loading="lazy" allowfullscreen></iframe></div>
 <% } else if(detail.link){ %>
 <div class="student-lesson-description"><p>This video link is not recognized. Ask the administrator to add a YouTube/Vimeo link or MP4/WebM/OGG file.</p></div>
