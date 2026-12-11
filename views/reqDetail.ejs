@@ -1,34 +1,14 @@
 <%layout("/layout/adminBoiler.ejs")%>
-
-
-<h5>Approve Profile</h5>
-
-    <form action="" method="POST">
-    <div>
-        <label for="username"class="form-label">Username</label>
-        <input type="text"class="form-control" name="username" value="<%=profile.username%>" required>
-        <% if (typeof errorMsg !== 'undefined') { %>
-  <div class="alert alert-danger"><%= errorMsg %></div>
-<% } %>
-    </div>
-    <div>
-        <label for="name"class="form-label">Full Name</label>
-         <input type="text"class="form-control" name="name" value="<%=profile.name%>" required>
-    </div>
-    <div>
-        <label for="mob"class="form-label">Mobile No.</label>
-        <input type="number"class="form-control" name="mob" value="<%=profile.mob%>" required>
-    </div>
-    <div>
-        <label for="email"class="form-label">Email</label>
-        <input type="text"class="form-control" name="email" value="<%=profile.email%>" required>
-    </div>
-    <div>
-        <label for="pass"class="form-label">Password</label>
-        <input type="password"class="form-control" name="pass" value="<%=profile.pass%>" required>
-    </div>
-    
-    <br>
-
-    <button type="submit" class="btn btn-outline-success offset-2">Approve</button>
-</form>
+<section class="admin-page-heading"><div><span class="admin-eyebrow">ACCOUNT MANAGEMENT</span><h1>Approve Student Request</h1><p>Verify the submitted details and create secure login credentials.</p></div><a href="/admin/user/request" class="btn admin-secondary-btn"><i class="fa-solid fa-arrow-left me-2"></i>Back to requests</a></section>
+<section class="admin-form-panel admin-panel">
+  <div class="admin-form-intro"><span class="admin-form-icon"><i class="fa-solid fa-user-check"></i></span><div><h2>Student account details</h2><p>Set a temporary password before approving this request.</p></div></div>
+  <% if (typeof errorMsg !== "undefined" && errorMsg) { %><div class="alert alert-danger"><%=errorMsg%></div><% } %>
+  <form action="/admin/user/request/<%=profile._id%>" method="POST" class="admin-student-form">
+    <div class="mb-3"><label class="form-label" for="username">Username</label><input id="username" type="text" class="form-control" name="username" value="<%=profile.username%>" required></div>
+    <div class="mb-3"><label class="form-label" for="name">Full name</label><input id="name" type="text" class="form-control" name="name" value="<%=profile.name%>" required></div>
+    <div class="mb-3"><label class="form-label" for="mob">Mobile number</label><input id="mob" type="tel" class="form-control" name="mob" value="<%=profile.mob%>" pattern="[0-9]{10}" maxlength="10" required></div>
+    <div class="mb-3"><label class="form-label" for="email">Email address</label><input id="email" type="email" class="form-control" name="email" value="<%=profile.email%>" required></div>
+    <div class="mb-3"><label class="form-label" for="pass">Temporary password</label><input id="pass" type="password" class="form-control" name="pass" minlength="8" autocomplete="new-password" placeholder="Create at least 8 characters" required><div class="form-text">Do not reuse or expose the password submitted in the request.</div></div>
+    <div class="admin-form-actions"><a href="/admin/user/request" class="btn admin-secondary-btn">Cancel</a><button type="submit" class="btn admin-primary-btn"><i class="fa-solid fa-check me-2"></i>Approve student</button></div>
+  </form>
+</section>
