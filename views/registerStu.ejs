@@ -1,33 +1,19 @@
-<%layout("/layout/boilerplate.ejs")%>
-
-    <form action="/register" method="POST">
-    <div>
-        <label for="username"class="form-label">Username</label>
-        <input type="text"class="form-control" name="username" placeholder="Username" required>
-        <% if (typeof errorMsg !== 'undefined') { %>
-  <div class="alert alert-danger"><%= errorMsg %></div>
-<% } %>
-    </div>
-    <div>
-        <label for="name"class="form-label">Name</label>
-         <input type="text"class="form-control" name="name" placeholder="Full Name" required>
-    </div>
-    <div>
-        <label for="mob"class="form-label">Mobile No.</label>
-        <input type="number"class="form-control" name="mob" placeholder="Mobile" required>
-    </div>
-    <div>
-        <label for="email"class="form-label">Email</label>
-        <input type="text"class="form-control" name="email" placeholder="Email" required>
-    </div>
-    <div>
-        <label for="pass"class="form-label">Password</label>
-        <input type="text"class="form-control" name="pass" placeholder="Password" required>
-    </div>
-    
-    <br>
-
-    <button type="submit" class="btn btn-outline-success offset-2">Register</button>
-</form>
-
-    
+<% layout("/layout/boilerplate.ejs") %>
+<main class="student-login-page">
+  <section class="student-login-card" aria-labelledby="registerTitle">
+    <div class="student-login-brand"><span class="student-login-mark">SR</span><span>SR Learning Hub<small>YOUR LEARNING SPACE</small></span></div>
+    <div class="student-login-heading"><span class="student-login-eyebrow">JOIN OUR LEARNING COMMUNITY</span><h1 id="registerTitle">Student Registration</h1><p>Submit your details to request a student account.</p></div>
+    <% if (typeof errorMsg !== "undefined" && errorMsg) { %><div class="alert alert-danger" role="alert"><%=errorMsg%></div><% } %>
+    <% if (typeof successMsg !== "undefined" && successMsg) { %><div class="alert alert-success" role="status"><i class="fa-solid fa-circle-check me-2"></i><%=successMsg%></div><% } %>
+    <form method="POST" action="/register" class="student-login-form">
+      <div class="mb-3"><label for="name" class="form-label">Full name</label><div class="student-login-field"><i class="fa-regular fa-user" aria-hidden="true"></i><input id="name" name="name" class="form-control" type="text" maxlength="100" placeholder="Enter your full name" value="<%=formData?.name || ''%>" autocomplete="name" required></div></div>
+      <div class="mb-3"><label for="username" class="form-label">Choose username</label><div class="student-login-field"><i class="fa-solid fa-at" aria-hidden="true"></i><input id="username" name="username" class="form-control" type="text" minlength="3" maxlength="40" placeholder="Create a username" value="<%=formData?.username || ''%>" autocomplete="username" required></div></div>
+      <div class="mb-3"><label for="email" class="form-label">Email address</label><div class="student-login-field"><i class="fa-regular fa-envelope" aria-hidden="true"></i><input id="email" name="email" class="form-control" type="email" maxlength="160" placeholder="name@example.com" value="<%=formData?.email || ''%>" autocomplete="email" required></div></div>
+      <div class="mb-3"><label for="mob" class="form-label">Mobile number</label><div class="student-login-field"><i class="fa-solid fa-phone" aria-hidden="true"></i><input id="mob" name="mob" class="form-control" type="tel" inputmode="numeric" pattern="[0-9]{10}" minlength="10" maxlength="10" placeholder="10-digit mobile number" value="<%=formData?.mob || ''%>" autocomplete="tel" required></div></div>
+      <button type="submit" class="student-login-submit">Submit registration request <i class="fa-solid fa-arrow-right ms-2" aria-hidden="true"></i></button>
+    </form>
+    <p class="student-login-note"><i class="fa-solid fa-shield-halved me-1"></i>After Admin approval, you will receive your student login details. Do not submit a password here.</p>
+    <div class="student-login-divider"><span>ALREADY HAVE AN ACCOUNT?</span></div>
+    <a href="/" class="student-register-link">Back to Student Login</a>
+  </section>
+</main>
