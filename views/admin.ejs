@@ -11,25 +11,25 @@
 
 <section class="admin-stat-grid" aria-label="Platform statistics">
     <article class="admin-stat-card">
-        <div class="admin-stat-icon stat-indigo"><i class="fa-solid fa-user-graduate"></i></div>
+        <a class="admin-stat-icon-link" href="/admin/alluser"><div class="admin-stat-icon stat-indigo"><i class="fa-solid fa-user-graduate"></i></div></a>
         <div class="admin-stat-label">Total Students</div>
         <div class="admin-stat-value"><%=nouser%></div>
         <a href="/admin/alluser" class="admin-stat-link">View students <i class="fa-solid fa-arrow-right"></i></a>
     </article>
     <article class="admin-stat-card">
-        <div class="admin-stat-icon stat-cyan"><i class="fa-solid fa-play"></i></div>
+        <a class="admin-stat-icon-link" href="/admin/content"><div class="admin-stat-icon stat-cyan"><i class="fa-solid fa-play"></i></div></a>
         <div class="admin-stat-label">Learning Content</div>
         <div class="admin-stat-value"><%=noData%></div>
         <a href="/admin/content" class="admin-stat-link">Manage content <i class="fa-solid fa-arrow-right"></i></a>
     </article>
     <article class="admin-stat-card">
-        <div class="admin-stat-icon stat-amber"><i class="fa-regular fa-clipboard"></i></div>
+        <a class="admin-stat-icon-link" href="/admin/user/request"><div class="admin-stat-icon stat-amber"><i class="fa-regular fa-clipboard"></i></div></a>
         <div class="admin-stat-label">Pending Requests</div>
         <div class="admin-stat-value"><%=reqNo%></div>
         <a href="/admin/user/request" class="admin-stat-link">Review requests <i class="fa-solid fa-arrow-right"></i></a>
     </article>
     <article class="admin-stat-card">
-        <div class="admin-stat-icon stat-green"><i class="fa-solid fa-user-shield"></i></div>
+        <a class="admin-stat-icon-link" href="/admin/Profile/<%=adminUser.username%>"><div class="admin-stat-icon stat-green"><i class="fa-solid fa-user-shield"></i></div></a>
         <div class="admin-stat-label">Admin Accounts</div>
         <div class="admin-stat-value"><%=noAdm%></div>
         <span class="admin-stat-note">Registered administrators</span>
