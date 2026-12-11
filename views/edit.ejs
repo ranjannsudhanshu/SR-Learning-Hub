@@ -1,18 +1,17 @@
 <%layout("/layout/adminBoiler.ejs")%>
-<section class="admin-page-heading"><div><span class="admin-eyebrow">LEARNING LIBRARY</span><h1>Edit Content</h1><p>Change the section, lesson format, video or written content.</p></div><a href="/admin/content" class="btn admin-secondary-btn">Back to content</a></section>
-<section class="admin-form-panel admin-panel">
-  <div class="admin-form-intro"><span class="admin-form-icon"><i class="fa-solid fa-pen-to-square"></i></span><div><h2>Update lesson</h2><p>Content ID: <%=tdata._id%></p></div></div>
-  <form method="post" action="/admin/<%=tdata._id%>?_method=PUT" class="admin-student-form">
-    <div class="mb-3"><label class="form-label" for="section">Section name</label><input id="section" class="form-control" name="section" maxlength="80" value="<%=tdata.section || 'General'%>" required></div>
-    <div class="mb-3"><label class="form-label" for="title">Lesson title</label><input id="title" class="form-control" type="text" name="title" value="<%=tdata.title%>" required></div>
-    <div class="mb-3"><label class="form-label" for="contentType">Content format</label><select id="contentType" name="contentType" class="form-select form-control"><option value="video" <%=(!tdata.contentType || tdata.contentType==='video')?'selected':''%>>Video lesson</option><option value="text" <%=tdata.contentType==='text'?'selected':''%>>Written lesson</option><option value="mixed" <%=tdata.contentType==='mixed'?'selected':''%>>Video + written lesson</option></select></div>
-    <div class="mb-3" id="videoField"><label class="form-label" for="link">Video URL</label><input id="link" class="form-control" type="url" name="link" value="<%=tdata.link || ''%>" placeholder="Paste YouTube/Vimeo URL"></div>
-    <div class="mb-3" id="writtenField"><label class="form-label" for="content">Written lesson content</label><textarea id="content" class="form-control" name="content" rows="10" placeholder="Write lesson notes here..."><%=tdata.content || ''%></textarea></div>
-    <div class="mb-3"><label class="form-label" for="index">Display order</label><input id="index" class="form-control" type="number" min="1" name="index" value="<%=tdata.index%>" required></div>
-    <div class="mb-3"><label class="form-label" for="Dis">Short description</label><textarea id="Dis" class="form-control" name="Dis" rows="3"><%=tdata.Dis || ''%></textarea></div>
-    <div class="admin-form-actions"><a href="/admin/content" class="btn admin-secondary-btn">Cancel</a><button class="btn admin-primary-btn" type="submit">Save changes</button></div>
-  </form>
-</section>
-<script>
-(function(){const type=document.getElementById("contentType"),video=document.getElementById("videoField"),written=document.getElementById("writtenField"),link=document.getElementById("link"),content=document.getElementById("content");function sync(){const v=type.value;video.hidden=v==="text";written.hidden=v==="video";link.required=v==="video"||v==="mixed";content.required=v==="text"||v==="mixed";}type.addEventListener("change",sync);sync();})();
-</script>
+<section class="admin-page-heading"><div><span class="admin-eyebrow">LEARNING LIBRARY</span><h1>Edit Content</h1><p>Update video, notes and PDF resources for this lesson.</p></div><a href="/admin/content" class="btn admin-secondary-btn">Back to content</a></section>
+<section class="admin-form-panel admin-panel"><div class="admin-form-intro"><span class="admin-form-icon"><i class="fa-solid fa-pen-to-square"></i></span><div><h2>Update lesson</h2><p>Content ID: <%=tdata._id%></p></div></div>
+<form method="post" enctype="multipart/form-data" action="/admin/<%=tdata._id%>?_method=PUT" class="admin-student-form">
+<div class="mb-3"><label class="form-label" for="section">Section name</label><input id="section" class="form-control" name="section" maxlength="80" value="<%=tdata.section || 'General'%>" required></div>
+<div class="mb-3"><label class="form-label" for="title">Lesson title</label><input id="title" class="form-control" name="title" value="<%=tdata.title%>" required></div>
+<div class="mb-3"><label class="form-label" for="contentType">Content format</label><select id="contentType" name="contentType" class="form-select form-control"><option value="video" <%=tdata.contentType==='video'?'selected':''%>>YouTube / Video</option><option value="text" <%=tdata.contentType==='text'?'selected':''%>>Written notes</option><option value="document" <%=tdata.contentType==='document'?'selected':''%>>PDF / Document</option><option value="mixed" <%=tdata.contentType==='mixed'?'selected':''%>>Video + Notes</option><option value="video-pdf" <%=tdata.contentType==='video-pdf'?'selected':''%>>Video + PDF + Notes</option></select></div>
+<div class="mb-3" id="videoField"><label class="form-label" for="link">YouTube / Vimeo URL</label><input id="link" class="form-control" type="url" name="link" value="<%=tdata.link || ''%>" placeholder="Paste video URL"></div>
+<div class="mb-3" id="writtenField"><label class="form-label" for="content">Lesson notes</label><textarea id="content" class="form-control" name="content" rows="9"><%=tdata.content || ''%></textarea></div>
+<div class="mb-3"><label class="form-label" for="pdfFile">Upload / replace PDF</label><input id="pdfFile" class="form-control" type="file" name="pdfFile" accept="application/pdf,.pdf"><div class="form-text">PDF only, maximum 20 MB.</div>
+<% if(tdata.pdfUrl){ %><p class="mt-2">Current file: <a href="<%=tdata.pdfUrl%>" target="_blank" rel="noopener"><%=tdata.pdfName || 'Open PDF'%></a></p><% } %></div>
+<div class="mb-3"><label class="form-label" for="pdfUrl">Online PDF URL</label><input id="pdfUrl" class="form-control" type="url" name="pdfUrl" value="<%=tdata.pdfUrl && !tdata.pdfUrl.startsWith('/uploads/') ? tdata.pdfUrl : ''%>" placeholder="https://example.com/lesson.pdf"></div>
+<div class="mb-3"><label class="form-label" for="index">Display order</label><input id="index" class="form-control" type="number" min="1" name="index" value="<%=tdata.index%>" required></div>
+<div class="mb-3"><label class="form-label" for="Dis">Short description</label><textarea id="Dis" class="form-control" name="Dis" rows="3"><%=tdata.Dis || ''%></textarea></div>
+<div class="admin-form-actions"><a href="/admin/content" class="btn admin-secondary-btn">Cancel</a><button class="btn admin-primary-btn" type="submit">Save changes</button></div>
+</form></section>
+<script>(function(){const type=document.getElementById("contentType"),video=document.getElementById("videoField"),written=document.getElementById("writtenField"),link=document.getElementById("link"),notes=document.getElementById("content");function sync(){const v=type.value;video.hidden=v==="text"||v==="document";written.hidden=v==="video"||v==="document";link.required=v==="video"||v==="mixed"||v==="video-pdf";notes.required=v==="text"||v==="mixed"||v==="video-pdf";}type.addEventListener("change",sync);sync();})();</script>
