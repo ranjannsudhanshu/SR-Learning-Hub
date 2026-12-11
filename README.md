@@ -1,14 +1,13 @@
-# SR Learning Hub — Development Adaptation
+# SR Learning Hub
 
-<sub>Part of the SR CyberLabs software portfolio</sub>
+**Maintained by Sudhanshu Ranjan**  
+Part of the SR CyberLabs portfolio.
 
-SR Learning Hub is an education-platform project being explored and adapted from an existing EduStar codebase. The goal is to develop it into an online learning platform for registered students, with a clear separation between student-facing learning features and administrative management.
+SR Learning Hub is an online learning platform project being adapted and developed with a focus on student learning and administrative content management.
 
-> **Source and license notice:** This repository was copied from an existing project. The original upstream repository URL, original author attribution, and applicable license terms have not yet been verified in this repository. This work is therefore presented as an adaptation—not as wholly original code. Confirm the source owner's permission and add the correct attribution and license before redistributing or deploying it.
+> **Source and license notice:** This repository was adapted from an existing EduStar codebase. The original upstream source and license must be verified, and required attribution and permission must be preserved. This repository does not claim that the inherited code was originally written by the current maintainer.
 
-## Current repository snapshot
-
-The checked-in package manifest identifies this stack:
+## Technology stack
 
 - Node.js
 - Express 5
@@ -16,49 +15,42 @@ The checked-in package manifest identifies this stack:
 - MongoDB with Mongoose
 - Express sessions
 
-The current manifest now defines `npm start` and `npm run dev`. The app requires `MONGODB_URI` and `SESSION_SECRET` in a local `.env` file. Copy `.env.example` to `.env`, fill in your own values, and never commit `.env`. The repository also contains a `node_modules` directory; dependencies should normally be installed from the lockfile rather than committed as vendor files.
-
-
-## Run locally (after confirming source permission)
+## Run locally
 
 1. Install Node.js 18 or newer.
-2. In this folder, run:
+2. Copy the example environment file:
    ```cmd
    copy .env.example .env
+   ```
+3. Install dependencies:
+   ```cmd
    npm install
+   ```
+4. Configure `MONGODB_URI` and a long, random `SESSION_SECRET` in `.env`.
+5. Start the app:
+   ```cmd
    npm start
    ```
-3. Edit `.env` and set a valid MongoDB connection string and a long random session secret before starting the server.
-4. Open `http://localhost:5000`.
+6. Open `http://localhost:5000`.
 
-The MongoDB connection string that was previously embedded in `app.js` has been removed from the current version. **Rotate the exposed MongoDB database password/credentials immediately**; deleting the string from the latest file does not remove it from earlier Git history.
+Never commit `.env`, database credentials, or session secrets. A database credential was previously present in the source history; rotate that credential because removing it from the latest file does not erase it from Git history.
 
-## Planned direction
+## Planned development roadmap
 
-The intended SR Learning Hub roadmap is:
+- Student and administrator authentication
+- Admin-managed student accounts
+- Course and lesson management
+- Student learning progress
+- Responsive student and admin dashboards
+- Server-side authorization and secure session handling
 
-1. Registered-student access and authentication.
-2. Admin-managed student accounts and learning content.
-3. Course and lesson organization.
-4. Student progress and learning history.
-5. Responsive student and admin interfaces.
-6. Server-side authorization and secure session handling.
-
-These are roadmap items, not claims that the features are already implemented.
-
-## Development principles
-
-- Preserve upstream attribution and license obligations.
-- Do not commit credentials, session secrets, database URLs, or environment files.
-- Enforce authorization on the server, not only in the user interface.
-- Keep student records private and restrict access to each user's permitted data.
-- Add tests and CI checks as the application is brought under active development.
+These are planned improvements; they should not be treated as already completed features.
 
 ## Project links
 
 - GitHub: https://github.com/ranjannsudhanshu/edu_star
-- Portfolio identity: SR CyberLabs
+- Developer profile: https://www.linkedin.com/in/ransudhanshuu
+- Portfolio: https://sr-cyber-labs.vercel.app
 
 ---
-
-*Maintained as a learning and adaptation project. Implementation status should be verified against the current source before use.*
+© SR Learning Hub · Maintained by Sudhanshu Ranjan
