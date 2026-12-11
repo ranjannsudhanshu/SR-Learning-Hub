@@ -1,16 +1,12 @@
 <%layout("/layout/adminBoiler.ejs")%>
-    <h5>Admin:- <%=adminUser.username%></h5>
-    <h5>Video ID: <%=tdata.id%></h5>
-    <form method="post" action="/admin/<%=tdata.id%>?_method=PUT">
-        <h5>Title</h5>
-        <input type="text" name="title" value="<%=tdata.title%>">
-        <h5>Link</h5>
-        <input type="text" name="link" value="<%=tdata.link%>">
-        <h3>Video Index</h3>
-        <input type="text" name="index" value="<%=tdata.index%>">
-        <h3>Date Time:- <%=tdata.createdAt%></h3>
-        <h5>Disciprition</h5>
-        <textarea name="Dis"><%=tdata.Dis%></textarea>
-        <button>Submit</button>
-    </form>
-    
+<section class="admin-page-heading"><div><span class="admin-eyebrow">LEARNING LIBRARY</span><h1>Edit Content</h1><p>Update the lesson details and save your changes.</p></div><a href="/admin/content" class="btn admin-secondary-btn"><i class="fa-solid fa-arrow-left me-2"></i>Back to content</a></section>
+<section class="admin-form-panel admin-panel">
+  <div class="admin-form-intro"><span class="admin-form-icon"><i class="fa-solid fa-pen-to-square"></i></span><div><h2>Update lesson</h2><p>Content ID: <%=tdata._id%></p></div></div>
+  <form method="post" action="/admin/<%=tdata._id%>?_method=PUT" class="admin-student-form">
+    <div class="mb-3"><label class="form-label" for="title">Lesson title</label><input id="title" class="form-control" type="text" name="title" value="<%=tdata.title%>" required></div>
+    <div class="mb-3"><label class="form-label" for="link">Video link</label><input id="link" class="form-control" type="url" name="link" value="<%=tdata.link%>" required></div>
+    <div class="mb-3"><label class="form-label" for="index">Display index</label><input id="index" class="form-control" type="number" min="1" name="index" value="<%=tdata.index%>" required></div>
+    <div class="mb-3"><label class="form-label" for="Dis">Description</label><textarea id="Dis" class="form-control" name="Dis" rows="4"><%=tdata.Dis%></textarea></div>
+    <div class="admin-form-actions"><a href="/admin/content" class="btn admin-secondary-btn">Cancel</a><button class="btn admin-primary-btn" type="submit">Save changes</button></div>
+  </form>
+</section>
