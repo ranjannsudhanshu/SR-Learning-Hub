@@ -42,7 +42,7 @@
               </div>
               <div class="student-course-body">
                 <span class="student-course-label"><%=section.toUpperCase()%></span>
-                <span class="badge text-bg-primary mt-2">Video lesson</span>
+                <span class="badge text-bg-primary mt-2"><%=lesson.link ? "Video" : ""%><%=lesson.link && lesson.pdfUrl ? " + " : ""%><%=lesson.pdfUrl ? "PDF" : ""%></span>
                 <h3><%=lesson.title%></h3>
                 <p><%=lesson.Dis ? String(lesson.Dis).slice(0,115) : "Open this lesson to view the learning material."%><%=lesson.Dis && String(lesson.Dis).length>115?"…":""%></p>
                 <span class="student-course-link">Start learning <i class="fa-solid fa-arrow-right"></i></span>
