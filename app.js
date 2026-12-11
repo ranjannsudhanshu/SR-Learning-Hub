@@ -141,81 +141,29 @@ async function main() {
 // ==============================
 
 app.get("/change-password", isLoggedIn, (req, res) => {
-    res.render("changePassword.ejs", {
-        role: req.session.role,
-        adminUser: req.session.admin,
-        stu: req.session.user
-    });
+    res.render("changePassword.ejs", { role: req.session.role, adminUser: req.session.admin, stu: req.session.user });
 });
-
 app.post("/change-password", isLoggedIn, async (req, res) => {
     try {
         const { currentPassword, newPassword, confirmPassword } = req.body;
-
-        if (!currentPassword || !newPassword || !confirmPassword) {
-            return res.status(400).render("changePassword.ejs", {
-                role: req.session.role,
-                adminUser: req.session.admin,
-                stu: req.session.user,
-                errorMsg: "Please fill in all password fields."
-            });
-        }
-
-        if (String(newPassword).length < 8) {
-            return res.status(400).render("changePassword.ejs", {
-                role: req.session.role,
-                adminUser: req.session.admin,
-                stu: req.session.user,
-                errorMsg: "New password must be at least 8 characters."
-            });
-        }
-
-        if (newPassword !== confirmPassword) {
-            return res.status(400).render("changePassword.ejs", {
-                role: req.session.role,
-                adminUser: req.session.admin,
-                stu: req.session.user,
-                errorMsg: "New password and confirmation do not match."
-            });
-        }
-
-        const isAdminAccount = req.session.role === "admin";
-        const account = isAdminAccount
-            ? await admin.findById(req.session.admin?._id)
-            : await user.findById(req.session.user?.id || req.session.user?._id);
-
-        if (!account) {
-            return res.status(404).send("Account not found. Please log in again.");
-        }
-
-        let currentPasswordValid = false;
-        if (isBcryptHash(account.pass)) {
-            currentPasswordValid = await bcrypt.compare(currentPassword, account.pass);
-        } else if (!isAdminAccount) {
-            currentPasswordValid = currentPassword === account.pass;
-        }
-
-        if (!currentPasswordValid) {
-            return res.status(400).render("changePassword.ejs", {
-                role: req.session.role,
-                adminUser: req.session.admin,
-                stu: req.session.user,
-                errorMsg: "Current password is incorrect."
-            });
-        }
-
+        const role = req.session.role;
+        const viewData = { role, adminUser: req.session.admin, stu: req.session.user };
+        const fail = (message, status = 400) => res.status(status).render("changePassword.ejs", { ...viewData, errorMsg: message });
+        if (!currentPassword || !newPassword || !confirmPassword) return fail("Please fill in all password fields.");
+        if (String(newPassword).length < 8) return fail("New password must be at least 8 characters.");
+        if (newPassword !== confirmPassword) return fail("New password and confirmation do not match.");
+        const username = role === "admin" ? req.session.admin?.username : req.session.user?.username;
+        if (!username) return fail("Session expired. Please log in again.", 401);
+        const account = role === "admin" ? await admin.findOne({ username }) : await user.findOne({ username });
+        if (!account) return fail("Account not found. Please log in again.", 404);
+        const valid = isBcryptHash(account.pass) ? await bcrypt.compare(currentPassword, account.pass) : currentPassword === account.pass;
+        if (!valid) return fail("Current password is incorrect.");
         account.pass = await bcrypt.hash(newPassword, 12);
         await account.save();
-
-        return res.render("changePassword.ejs", {
-            role: req.session.role,
-            adminUser: req.session.admin,
-            stu: req.session.user,
-            successMsg: "Password changed successfully."
-        });
+        return res.render("changePassword.ejs", { ...viewData, successMsg: "Password updated successfully. Your new password is ready to use." });
     } catch (err) {
         console.error("Change password error:", err);
-        res.status(500).send("Unable to change password. Please try again.");
+        return res.status(500).send("Unable to change password. Please try again.");
     }
 });
 
@@ -593,19 +541,16 @@ app.get("/admin/add-vid", isLoggedIn, isAdmin, (req, res) => {
 
 app.post("/admin/content", isLoggedIn, isAdmin, async (req, res) => {
     try {
-        const allowedSections = ["Programming", "Web Development", "Cybersecurity", "Networking", "AI & Machine Learning", "General"];
-        const section = allowedSections.includes(req.body.section) ? req.body.section : "General";
-        const nvideo = new data({
-            title: String(req.body.title || "").trim(),
-            link: String(req.body.link || "").trim(),
-            index: Number(req.body.index),
-            Dis: String(req.body.Dis || "").trim(),
-            section
-        });
-
-        await nvideo.save();
+        const title = String(req.body.title || "").trim();
+        const section = String(req.body.section || "").trim();
+        const link = String(req.body.link || "").trim();
+        const content = String(req.body.content || "").trim();
+        const contentType = ["video", "text", "mixed"].includes(req.body.contentType) ? req.body.contentType : "video";
+        if (!title || !section || !req.body.index || section.length > 80) return res.status(400).send("Enter title, section (up to 80 characters), and display order.");
+        if ((contentType === "video" || contentType === "mixed") && !link) return res.status(400).send("Add a video URL.");
+        if ((contentType === "text" || contentType === "mixed") && !content) return res.status(400).send("Add written lesson content.");
+        await new data({ title, section, link, content, contentType, index: Number(req.body.index), Dis: String(req.body.Dis || "").trim() }).save();
         res.redirect("/admin/content");
-
     } catch (err) {
         console.error("Add content error:", err);
         res.status(500).send("Unable to save content. Check the server terminal for details.");
@@ -641,22 +586,16 @@ app.get("/admin/edit/:id", isLoggedIn, isAdmin, async (req, res) => {
 
 app.put("/admin/:id", isLoggedIn, isAdmin, async (req, res) => {
     try {
-        const allowedSections = ["Programming", "Web Development", "Cybersecurity", "Networking", "AI & Machine Learning", "General"];
-        const section = allowedSections.includes(req.body.section) ? req.body.section : "General";
-        await data.findByIdAndUpdate(
-            req.params.id,
-            {
-                title: String(req.body.title || "").trim(),
-                link: String(req.body.link || "").trim(),
-                index: Number(req.body.index),
-                Dis: String(req.body.Dis || "").trim(),
-                section
-            },
-            { runValidators: true }
-        );
-
+        const title = String(req.body.title || "").trim();
+        const section = String(req.body.section || "").trim();
+        const link = String(req.body.link || "").trim();
+        const content = String(req.body.content || "").trim();
+        const contentType = ["video", "text", "mixed"].includes(req.body.contentType) ? req.body.contentType : "video";
+        if (!title || !section || !req.body.index || section.length > 80) return res.status(400).send("Enter title, section (up to 80 characters), and display order.");
+        if ((contentType === "video" || contentType === "mixed") && !link) return res.status(400).send("Add a video URL.");
+        if ((contentType === "text" || contentType === "mixed") && !content) return res.status(400).send("Add written lesson content.");
+        await data.findByIdAndUpdate(req.params.id, { title, section, link, content, contentType, index: Number(req.body.index), Dis: String(req.body.Dis || "").trim() }, { runValidators: true });
         res.redirect("/admin/content");
-
     } catch (err) {
         console.error("Update content error:", err);
         res.status(500).send("Unable to update content");
@@ -969,10 +908,12 @@ app.get("/play/:id", isLoggedIn, isUser, async (req, res) => {
             return res.status(404).send("Content not found");
         }
 
-        res.render("play.ejs", {
-            detail,
-            stu
-        });
+        let videoEmbedUrl = detail.link || "";
+        const ytMatch = videoEmbedUrl.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+        if (ytMatch) videoEmbedUrl = "https://www.youtube.com/embed/" + ytMatch[1];
+        const vimeoMatch = videoEmbedUrl.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+        if (vimeoMatch) videoEmbedUrl = "https://player.vimeo.com/video/" + vimeoMatch[1];
+        res.render("play.ejs", { detail, stu, videoEmbedUrl });
 
     } catch (err) {
         console.error(err);
