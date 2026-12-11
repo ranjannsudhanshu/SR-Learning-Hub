@@ -1,25 +1,9 @@
 <%layout("/layout/adminBoiler.ejs")%>
-    <div>
-        <table>
-            
-            <thead><tr>
-                <th>Username</th>
-                <th>Mobile No</th>
-            </tr></thead>
-            <tbody>
-        
-            <%for(user of request){%>
-                
-                 <tr>
-                        <th><a href="/admin/user/request/<%=user.id%>"><%=user.username%></a></th>
-                        <th><a href="/admin/user/request/<%=user.id%>"><%=user.mob%></a></th>
-                        
-                    </tr>
-                
-                
-                <%}%>
-                </tbody>
-        
-        </table>
-        
-    </div>
+<section class="admin-page-heading"><div><span class="admin-eyebrow">ACCOUNT MANAGEMENT</span><h1>Registration Requests</h1><p>Review students who have requested access to SR Learning Hub.</p></div></section>
+<section class="admin-panel">
+  <div class="admin-panel-toolbar"><div><h2>Pending student requests</h2><span class="admin-muted"><%=request.length%> pending request<%=request.length===1?"":"s"%></span></div></div>
+  <% if (!request.length) { %><div class="admin-empty-state"><span><i class="fa-regular fa-clipboard"></i></span><h3>You're all caught up</h3><p>There are no pending registration requests right now.</p></div>
+  <% } else { %><div class="table-responsive"><table class="table admin-student-table align-middle mb-0"><thead><tr><th>Username</th><th>Mobile</th><th>Email</th><th class="text-end">Action</th></tr></thead><tbody>
+  <% request.forEach((item)=>{ %><tr><td><strong><%=item.username%></strong></td><td><%=item.mob%></td><td><%=item.email%></td><td class="text-end"><a class="btn admin-view-btn" href="/admin/user/request/<%=item._id%>">Review request <i class="fa-solid fa-arrow-right ms-1"></i></a></td></tr><% }) %>
+  </tbody></table></div><% } %>
+</section>
