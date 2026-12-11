@@ -434,7 +434,8 @@ app.post("/admin", async (req, res) => {
                 name: adminUser.name,
                 username: adminUser.username,
                 email: adminUser.email,
-                mob: adminUser.mob
+                mob: adminUser.mob,
+                role: adminUser.role === "superadmin" ? "superadmin" : "admin"
             };
 
             req.session.save((saveErr) => {
