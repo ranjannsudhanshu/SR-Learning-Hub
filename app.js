@@ -137,6 +137,89 @@ async function main() {
 }
 
 // ==============================
+// CHANGE PASSWORD (ADMIN + STUDENT)
+// ==============================
+
+app.get("/change-password", isLoggedIn, (req, res) => {
+    res.render("changePassword.ejs", {
+        role: req.session.role,
+        adminUser: req.session.admin,
+        stu: req.session.user
+    });
+});
+
+app.post("/change-password", isLoggedIn, async (req, res) => {
+    try {
+        const { currentPassword, newPassword, confirmPassword } = req.body;
+
+        if (!currentPassword || !newPassword || !confirmPassword) {
+            return res.status(400).render("changePassword.ejs", {
+                role: req.session.role,
+                adminUser: req.session.admin,
+                stu: req.session.user,
+                errorMsg: "Please fill in all password fields."
+            });
+        }
+
+        if (String(newPassword).length < 8) {
+            return res.status(400).render("changePassword.ejs", {
+                role: req.session.role,
+                adminUser: req.session.admin,
+                stu: req.session.user,
+                errorMsg: "New password must be at least 8 characters."
+            });
+        }
+
+        if (newPassword !== confirmPassword) {
+            return res.status(400).render("changePassword.ejs", {
+                role: req.session.role,
+                adminUser: req.session.admin,
+                stu: req.session.user,
+                errorMsg: "New password and confirmation do not match."
+            });
+        }
+
+        const isAdminAccount = req.session.role === "admin";
+        const account = isAdminAccount
+            ? await admin.findById(req.session.admin?._id)
+            : await user.findById(req.session.user?.id || req.session.user?._id);
+
+        if (!account) {
+            return res.status(404).send("Account not found. Please log in again.");
+        }
+
+        let currentPasswordValid = false;
+        if (isBcryptHash(account.pass)) {
+            currentPasswordValid = await bcrypt.compare(currentPassword, account.pass);
+        } else if (!isAdminAccount) {
+            currentPasswordValid = currentPassword === account.pass;
+        }
+
+        if (!currentPasswordValid) {
+            return res.status(400).render("changePassword.ejs", {
+                role: req.session.role,
+                adminUser: req.session.admin,
+                stu: req.session.user,
+                errorMsg: "Current password is incorrect."
+            });
+        }
+
+        account.pass = await bcrypt.hash(newPassword, 12);
+        await account.save();
+
+        return res.render("changePassword.ejs", {
+            role: req.session.role,
+            adminUser: req.session.admin,
+            stu: req.session.user,
+            successMsg: "Password changed successfully."
+        });
+    } catch (err) {
+        console.error("Change password error:", err);
+        res.status(500).send("Unable to change password. Please try again.");
+    }
+});
+
+// ==============================
 // HOME PAGE
 // ==============================
 
@@ -728,89 +811,6 @@ app.put("/admin/Profile/:username", isLoggedIn, isAdmin, async (req, res) => {
     } catch (err) {
         console.error(err);
         res.status(500).send("Unable to update admin profile");
-    }
-});
-
-// ==============================
-// CHANGE PASSWORD (ADMIN + STUDENT)
-// ==============================
-
-app.get("/change-password", isLoggedIn, (req, res) => {
-    res.render("changePassword.ejs", {
-        role: req.session.role,
-        adminUser: req.session.admin,
-        stu: req.session.user
-    });
-});
-
-app.post("/change-password", isLoggedIn, async (req, res) => {
-    try {
-        const { currentPassword, newPassword, confirmPassword } = req.body;
-
-        if (!currentPassword || !newPassword || !confirmPassword) {
-            return res.status(400).render("changePassword.ejs", {
-                role: req.session.role,
-                adminUser: req.session.admin,
-                stu: req.session.user,
-                errorMsg: "Please fill in all password fields."
-            });
-        }
-
-        if (String(newPassword).length < 8) {
-            return res.status(400).render("changePassword.ejs", {
-                role: req.session.role,
-                adminUser: req.session.admin,
-                stu: req.session.user,
-                errorMsg: "New password must be at least 8 characters."
-            });
-        }
-
-        if (newPassword !== confirmPassword) {
-            return res.status(400).render("changePassword.ejs", {
-                role: req.session.role,
-                adminUser: req.session.admin,
-                stu: req.session.user,
-                errorMsg: "New password and confirmation do not match."
-            });
-        }
-
-        const isAdminAccount = req.session.role === "admin";
-        const account = isAdminAccount
-            ? await admin.findById(req.session.admin?._id)
-            : await user.findById(req.session.user?.id || req.session.user?._id);
-
-        if (!account) {
-            return res.status(404).send("Account not found. Please log in again.");
-        }
-
-        let currentPasswordValid = false;
-        if (isBcryptHash(account.pass)) {
-            currentPasswordValid = await bcrypt.compare(currentPassword, account.pass);
-        } else if (!isAdminAccount) {
-            currentPasswordValid = currentPassword === account.pass;
-        }
-
-        if (!currentPasswordValid) {
-            return res.status(400).render("changePassword.ejs", {
-                role: req.session.role,
-                adminUser: req.session.admin,
-                stu: req.session.user,
-                errorMsg: "Current password is incorrect."
-            });
-        }
-
-        account.pass = await bcrypt.hash(newPassword, 12);
-        await account.save();
-
-        return res.render("changePassword.ejs", {
-            role: req.session.role,
-            adminUser: req.session.admin,
-            stu: req.session.user,
-            successMsg: "Password changed successfully."
-        });
-    } catch (err) {
-        console.error("Change password error:", err);
-        res.status(500).send("Unable to change password. Please try again.");
     }
 });
 
