@@ -1,0 +1,28 @@
+<%layout("/layout/adminBoiler.ejs")%>
+<section class="admin-page-heading">
+  <div><span class="admin-eyebrow">SUPER ADMIN CONTROL</span><h1>Admin Management</h1><p>Create and manage administrator accounts. Only Super Admin can access this section.</p></div>
+</section>
+<section class="admin-form-panel">
+  <h2 class="mb-3">Create Admin Account</h2>
+  <form action="/super-admin/admins" method="POST" class="row g-3">
+    <div class="col-md-6"><label class="form-label">Full name</label><input class="form-control" name="name" required maxlength="100"></div>
+    <div class="col-md-6"><label class="form-label">Email</label><input class="form-control" type="email" name="email" required></div>
+    <div class="col-md-6"><label class="form-label">Username</label><input class="form-control" name="username" required maxlength="40"></div>
+    <div class="col-md-6"><label class="form-label">Mobile (10 digits)</label><input class="form-control" name="mob" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required></div>
+    <div class="col-md-6"><label class="form-label">Temporary password</label><input class="form-control" type="password" name="pass" minlength="8" required autocomplete="new-password"></div>
+    <div class="col-12"><button class="btn admin-primary-btn" type="submit"><i class="fa-solid fa-user-plus me-2"></i>Create Admin</button></div>
+  </form>
+</section>
+<section class="admin-form-panel mt-4">
+  <h2 class="mb-3">Existing Admin Accounts</h2>
+  <div class="table-responsive"><table class="table align-middle">
+    <thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Mobile</th><th>Role</th><th>Action</th></tr></thead>
+    <tbody>
+    <% admins.forEach(item => { %>
+      <tr><td><%=item.name%></td><td><%=item.username%></td><td><%=item.email%></td><td><%=item.mob%></td><td><%=item.role === "superadmin" ? "Super Admin" : "Admin"%></td>
+      <td><% if (item.role !== "superadmin") { %><form method="POST" action="/super-admin/admins/<%=item._id%>?_method=DELETE" onsubmit="return confirm('Delete this admin account?')"><button class="btn btn-sm btn-outline-danger" type="submit"><i class="fa-solid fa-trash me-1"></i>Delete</button></form><% } else { %><span class="text-muted">Protected</span><% } %></td></tr>
+    <% }) %>
+    <% if (!admins.length) { %><tr><td colspan="6" class="text-center text-muted">No admin accounts found.</td></tr><% } %>
+    </tbody>
+  </table></div>
+</section>
