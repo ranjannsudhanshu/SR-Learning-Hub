@@ -12,6 +12,7 @@
         <li class="nav-item"><a class="nav-link" href="/"><i class="fa-solid fa-house me-2"></i>My Learning</a></li>
         <li class="nav-item"><a class="nav-link" href="/Profile/<%=stu.username%>"><i class="fa-regular fa-user me-2"></i>My Profile</a></li>
         <li class="nav-item student-nav-user"><span class="student-nav-avatar"><%=String(stu.name || "S").trim().charAt(0).toUpperCase()%></span><span class="student-nav-name"><%=stu.name%><small>Student</small></span></li>
+        <li class="nav-item"><a href="/change-password" class="nav-link"><i class="fa-solid fa-key me-2"></i>Change Password</a></li>
         <li class="nav-item"><a href="/logout" class="btn student-logout-btn"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i>Logout</a></li>
       </ul>
     </div>
