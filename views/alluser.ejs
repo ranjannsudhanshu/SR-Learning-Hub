@@ -1,73 +1,111 @@
 <%layout("/layout/adminBoiler.ejs")%>
 
-<section class="admin-page-heading">
-    <div>
-        <span class="admin-eyebrow">STUDENT MANAGEMENT</span>
-        <h1>All Students</h1>
-        <p>View student accounts and open a profile to see more details.</p>
-    </div>
-    <a href="/admin/add-student" class="btn admin-primary-btn"><i class="fa-solid fa-user-plus me-2"></i>Add Student</a>
+<section class="admin-page-heading student-heading">
+  <div>
+    <span class="admin-eyebrow">STUDENT MANAGEMENT</span>
+    <h1>Students</h1>
+    <p>Manage student accounts, find learners quickly, and review their profiles.</p>
+  </div>
+  <a href="/admin/add-student" class="btn admin-primary-btn"><i class="fa-solid fa-user-plus me-2"></i>Add student</a>
 </section>
 
-<section class="admin-panel">
-    <div class="admin-panel-toolbar">
-        <div>
-            <h2>Student directory</h2>
-            <span class="admin-muted"><%=stu.length%> student account<%=stu.length === 1 ? "" : "s"%></span>
-        </div>
-        <div class="admin-search-wrap">
-            <i class="fa-solid fa-magnifying-glass"></i>
-            <input type="search" id="studentSearch" class="form-control" placeholder="Search name, username or mobile..." aria-label="Search students">
-        </div>
-    </div>
+<section class="student-overview-grid">
+  <article class="student-overview-card">
+    <span class="student-overview-icon"><i class="fa-solid fa-users"></i></span>
+    <div><small>Total students</small><strong><%=stu.length%></strong></div>
+  </article>
+  <article class="student-overview-card">
+    <span class="student-overview-icon student-icon-blue"><i class="fa-solid fa-user-check"></i></span>
+    <div><small>Accounts listed</small><strong><%=stu.length%></strong></div>
+  </article>
+  <article class="student-overview-card">
+    <span class="student-overview-icon student-icon-green"><i class="fa-solid fa-shield-halved"></i></span>
+    <div><small>Account security</small><strong>Protected</strong></div>
+  </article>
+</section>
 
-    <% if (!stu.length) { %>
-        <div class="admin-empty-state">
-            <span><i class="fa-solid fa-user-graduate"></i></span>
-            <h3>No students added yet</h3>
-            <p>Add your first student to start managing the student directory.</p>
-            <a href="/admin/add-student" class="btn admin-primary-btn">Add first student</a>
-        </div>
-    <% } else { %>
-        <div class="table-responsive">
-            <table class="table admin-student-table align-middle mb-0" id="studentTable">
-                <thead><tr><th>Student</th><th>Username</th><th>Mobile</th><th class="text-end">Action</th></tr></thead>
-                <tbody>
-                <% stu.forEach((student) => { %>
-                    <tr class="student-row">
-                        <td>
-                            <div class="student-cell">
-                                <span class="student-avatar"><%=String(student.name || "S").trim().charAt(0).toUpperCase()%></span>
-                                <span><strong><%=student.name%></strong><small><%=student.email%></small></span>
-                            </div>
-                        </td>
-                        <td><span class="admin-username"><%=student.username%></span></td>
-                        <td><%=student.mob%></td>
-                        <td class="text-end"><a class="btn admin-view-btn" href="/user/details/<%=student._id%>">View profile <i class="fa-solid fa-arrow-right ms-1"></i></a></td>
-                    </tr>
-                <% }) %>
-                </tbody>
-            </table>
-        </div>
-        <div id="studentNoResults" class="admin-no-results d-none">No students match your search.</div>
-    <% } %>
+<section class="admin-panel student-directory-panel">
+  <div class="admin-panel-toolbar student-toolbar">
+    <div>
+      <h2>Student directory</h2>
+      <span class="admin-muted">Search by name, username, email or mobile number</span>
+    </div>
+    <div class="student-toolbar-controls">
+      <label class="student-search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="search" id="studentSearch" placeholder="Search students..." aria-label="Search students">
+      </label>
+      <select id="studentSort" class="form-select student-sort" aria-label="Sort students">
+        <option value="name-asc">Name: A to Z</option>
+        <option value="name-desc">Name: Z to A</option>
+        <option value="username-asc">Username</option>
+      </select>
+    </div>
+  </div>
+
+  <% if (!stu.length) { %>
+    <div class="admin-empty-state">
+      <span><i class="fa-solid fa-user-graduate"></i></span>
+      <h3>No students yet</h3>
+      <p>Create the first student account to get started.</p>
+      <a href="/admin/add-student" class="btn admin-primary-btn">Add first student</a>
+    </div>
+  <% } else { %>
+    <div class="student-table-wrap">
+      <table class="table student-directory-table align-middle mb-0" id="studentTable">
+        <thead><tr><th>Student</th><th>Username</th><th>Mobile</th><th>Email</th><th class="text-end">Action</th></tr></thead>
+        <tbody id="studentTableBody">
+          <% stu.forEach((student) => { %>
+            <tr class="student-directory-row" data-name="<%=String(student.name || '').toLowerCase()%>" data-username="<%=String(student.username || '').toLowerCase()%>">
+              <td>
+                <div class="student-cell">
+                  <span class="student-avatar"><%=String(student.name || "S").trim().charAt(0).toUpperCase()%></span>
+                  <span><strong><%=student.name || "—"%></strong><small>Student account</small></span>
+                </div>
+              </td>
+              <td><span class="admin-username"><%=student.username || "—"%></span></td>
+              <td><%=student.mob || "—"%></td>
+              <td class="student-email-cell"><%=student.email || "—"%></td>
+              <td class="text-end"><a class="btn admin-view-btn" href="/user/details/<%=student._id%>">View profile <i class="fa-solid fa-arrow-right ms-1"></i></a></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <div class="student-directory-footer">
+      <span id="studentResultCount"><%=stu.length%> students</span>
+      <span id="studentNoResults" class="d-none">No matching students found.</span>
+    </div>
+  <% } %>
 </section>
 
 <script>
 (() => {
-    const search = document.getElementById("studentSearch");
-    const rows = Array.from(document.querySelectorAll(".student-row"));
-    const noResults = document.getElementById("studentNoResults");
-    if (!search) return;
-    search.addEventListener("input", () => {
-        const query = search.value.trim().toLowerCase();
-        let visible = 0;
-        rows.forEach((row) => {
-            const match = row.textContent.toLowerCase().includes(query);
-            row.classList.toggle("d-none", !match);
-            if (match) visible++;
-        });
-        if (noResults) noResults.classList.toggle("d-none", visible !== 0);
+  const search = document.getElementById("studentSearch");
+  const sort = document.getElementById("studentSort");
+  const body = document.getElementById("studentTableBody");
+  const count = document.getElementById("studentResultCount");
+  const noResults = document.getElementById("studentNoResults");
+  if (!body) return;
+  const rows = Array.from(body.querySelectorAll("tr"));
+  const apply = () => {
+    const query = (search?.value || "").trim().toLowerCase();
+    rows.forEach(row => {
+      row.hidden = !row.textContent.toLowerCase().includes(query);
     });
+    const visible = rows.filter(row => !row.hidden).length;
+    if (count) count.textContent = visible + " of " + rows.length + " students";
+    if (noResults) noResults.classList.toggle("d-none", visible !== 0);
+  };
+  search?.addEventListener("input", apply);
+  sort?.addEventListener("change", () => {
+    const key = sort.value;
+    rows.sort((a,b) => {
+      const av = key === "username-asc" ? a.dataset.username : a.dataset.name;
+      const bv = key === "username-asc" ? b.dataset.username : b.dataset.name;
+      return av.localeCompare(bv) * (key === "name-desc" ? -1 : 1);
+    }).forEach(row => body.appendChild(row));
+    apply();
+  });
 })();
 </script>
