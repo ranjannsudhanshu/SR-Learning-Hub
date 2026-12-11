@@ -1,34 +1,14 @@
 const mongoose = require("mongoose");
 
 const videoSchema = new mongoose.Schema({
-  title: {
-    type: String,
-    required: true,
-    trim: true
-  },
-  link: {
-    type: String,
-    required: true,
-    trim: true
-  },
-  section: {
-    type: String,
-    enum: ["Programming", "Web Development", "Cybersecurity", "Networking", "AI & Machine Learning", "General"],
-    default: "General",
-    trim: true
-  },
-  Dis: {
-    type: String,
-    default: ""
-  },
-  createdAt: {
-    type: Date,
-    default: Date.now
-  },
-  index: {
-    type: Number,
-    required: true
-  }
+  title: { type: String, required: true, trim: true },
+  link: { type: String, default: "", trim: true },
+  section: { type: String, required: true, default: "General", trim: true, maxlength: 80 },
+  contentType: { type: String, enum: ["video", "text", "mixed"], default: "video" },
+  content: { type: String, default: "" },
+  Dis: { type: String, default: "" },
+  createdAt: { type: Date, default: Date.now },
+  index: { type: Number, required: true }
 });
 
 const Video = mongoose.model("Video", videoSchema);
