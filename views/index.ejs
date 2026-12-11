@@ -22,28 +22,34 @@
 
 <section class="student-library-section" id="learning-library">
   <div class="student-section-heading">
-    <div><span class="student-kicker">LEARN SOMETHING NEW</span><h2>Your learning library</h2><p>Choose a lesson below and continue your learning journey.</p></div>
+    <div><span class="student-kicker">LEARN SOMETHING NEW</span><h2>Your learning library</h2><p>Choose a section and explore its lessons.</p></div>
     <span class="student-library-count"><i class="fa-solid fa-layer-group me-2"></i><%=allData.length%> lessons</span>
   </div>
   <% if (!allData.length) { %>
     <div class="student-empty-library"><span><i class="fa-solid fa-book-open"></i></span><h3>Your lessons will appear here</h3><p>There are no lessons published yet. Please check back soon.</p></div>
   <% } else { %>
-    <div class="student-course-grid">
-      <% allData.forEach((lesson,index)=>{ %>
-        <a class="student-course-card" href="/play/<%=lesson._id%>">
-          <div class="student-course-cover cover-<%=index%4%>">
-            <span class="student-course-number">LESSON <%=String(index+1).padStart(2,"0")%></span>
-            <span class="student-course-symbol"><i class="fa-solid <%=index%4===0?'fa-code':index%4===1?'fa-laptop-code':index%4===2?'fa-lightbulb':'fa-graduation-cap'%>"></i></span>
-            <span class="student-course-play"><i class="fa-solid fa-play"></i></span>
-          </div>
-          <div class="student-course-body">
-            <span class="student-course-label">LEARNING RESOURCE</span>
-            <h3><%=lesson.title%></h3>
-            <p><%=lesson.Dis ? String(lesson.Dis).slice(0,115) : "Open this lesson to view the learning material."%><%=lesson.Dis && String(lesson.Dis).length>115?"…":""%></p>
-            <span class="student-course-link">Start learning <i class="fa-solid fa-arrow-right"></i></span>
-          </div>
-        </a>
-      <% }) %>
-    </div>
+    <% const groupedLessons = {}; allData.forEach((lesson)=>{ const section = lesson.section || "General"; if(!groupedLessons[section]) groupedLessons[section]=[]; groupedLessons[section].push(lesson); }); %>
+    <% Object.keys(groupedLessons).sort().forEach((section)=>{ %>
+      <div class="student-course-section">
+        <div class="student-course-section-heading"><h3><i class="fa-solid fa-folder-open me-2"></i><%=section%></h3><span><%=groupedLessons[section].length%> lesson<%=groupedLessons[section].length===1?"":"s"%></span></div>
+        <div class="student-course-grid">
+          <% groupedLessons[section].forEach((lesson,index)=>{ %>
+            <a class="student-course-card" href="/play/<%=lesson._id%>">
+              <div class="student-course-cover cover-<%=index%4%>">
+                <span class="student-course-number">LESSON <%=String(index+1).padStart(2,"0")%></span>
+                <span class="student-course-symbol"><i class="fa-solid <%=index%4===0?'fa-code':index%4===1?'fa-laptop-code':index%4===2?'fa-lightbulb':'fa-graduation-cap'%>"></i></span>
+                <span class="student-course-play"><i class="fa-solid fa-play"></i></span>
+              </div>
+              <div class="student-course-body">
+                <span class="student-course-label"><%=section.toUpperCase()%></span>
+                <h3><%=lesson.title%></h3>
+                <p><%=lesson.Dis ? String(lesson.Dis).slice(0,115) : "Open this lesson to view the learning material."%><%=lesson.Dis && String(lesson.Dis).length>115?"…":""%></p>
+                <span class="student-course-link">Start learning <i class="fa-solid fa-arrow-right"></i></span>
+              </div>
+            </a>
+          <% }) %>
+        </div>
+      </div>
+    <% }) %>
   <% } %>
 </section>
