@@ -1,22 +1,20 @@
 <%layout("/layout/adminBoiler.ejs")%>
-<section class="admin-page-heading"><div><span class="admin-eyebrow">LEARNING LIBRARY</span><h1>Add Learning Content</h1><p>Create your own section name and publish a video, written lesson, or both.</p></div><a href="/admin/content" class="btn admin-secondary-btn">Back to content</a></section>
+<section class="admin-page-heading"><div><span class="admin-eyebrow">LEARNING LIBRARY</span><h1>Add Learning Content</h1><p>Publish YouTube videos, notes, PDF files, or combine them in one lesson.</p></div><a href="/admin/content" class="btn admin-secondary-btn">Back to content</a></section>
 <section class="admin-form-panel admin-panel">
-  <div class="admin-form-intro"><span class="admin-form-icon"><i class="fa-solid fa-circle-plus"></i></span><div><h2>Lesson details</h2><p>Section names are fully custom. Type any section name you want students to see.</p></div></div>
-  <form method="POST" action="/admin/content" class="admin-student-form">
-    <div class="mb-3"><label for="section" class="form-label">Section name <span>*</span></label><input id="section" name="section" class="form-control" maxlength="80" list="sectionSuggestions" placeholder="e.g. Python Basics, Semester 1, Interview Preparation" required><datalist id="sectionSuggestions"><option value="Programming"><option value="Web Development"><option value="Cybersecurity"><option value="Networking"><option value="AI & Machine Learning"><option value="General"></datalist><div class="form-text">Enter a new section or reuse an existing section name exactly.</div></div>
+  <div class="admin-form-intro"><span class="admin-form-icon"><i class="fa-solid fa-circle-plus"></i></span><div><h2>Lesson details</h2><p>Create custom sections and add multiple learning formats.</p></div></div>
+  <form method="POST" action="/admin/content" enctype="multipart/form-data" class="admin-student-form">
+    <div class="mb-3"><label for="section" class="form-label">Section name <span>*</span></label><input id="section" name="section" class="form-control" maxlength="80" list="sectionSuggestions" placeholder="e.g. Python Basics, Cybersecurity" required><datalist id="sectionSuggestions"><option value="Programming"><option value="Web Development"><option value="Cybersecurity"><option value="Networking"><option value="AI & Machine Learning"><option value="General"></datalist></div>
     <div class="mb-3"><label for="title" class="form-label">Lesson title <span>*</span></label><input id="title" type="text" name="title" placeholder="Enter lesson title" required class="form-control"></div>
-    <div class="mb-3"><label for="contentType" class="form-label">Content format <span>*</span></label><select id="contentType" name="contentType" class="form-select form-control" required><option value="video">Video lesson</option><option value="text">Written lesson (type your own notes)</option><option value="mixed">Video + written lesson</option></select></div>
-    <div class="mb-3" id="videoField"><label for="link" class="form-label">Video URL</label><input id="link" type="url" name="link" placeholder="Paste YouTube/Vimeo video link" class="form-control"></div>
-    <div class="mb-3" id="writtenField"><label for="content" class="form-label">Write lesson content</label><textarea id="content" name="content" rows="10" class="form-control" placeholder="Write explanations, notes, steps, examples or instructions here..."></textarea></div>
+    <div class="mb-3"><label for="contentType" class="form-label">Content format</label><select id="contentType" name="contentType" class="form-select form-control"><option value="video">YouTube / Video</option><option value="text">Written notes</option><option value="document">PDF / Document</option><option value="mixed">Video + Notes</option><option value="video-pdf">Video + PDF + Notes</option></select></div>
+    <div class="mb-3" id="videoField"><label for="link" class="form-label">YouTube / Vimeo URL</label><input id="link" type="url" name="link" placeholder="https://www.youtube.com/watch?v=..." class="form-control"><div class="form-text">Watch, Shorts, youtu.be and Vimeo links are supported.</div></div>
+    <div class="mb-3" id="writtenField"><label for="content" class="form-label">Lesson notes</label><textarea id="content" name="content" rows="9" class="form-control" placeholder="Write explanations, examples, steps and notes..."></textarea></div>
+    <div class="mb-3" id="pdfField"><label for="pdfFile" class="form-label">Upload PDF file</label><input id="pdfFile" type="file" name="pdfFile" accept="application/pdf,.pdf" class="form-control"><div class="form-text">PDF only, maximum 20 MB. Students can preview and download it.</div></div>
+    <div class="mb-3"><label for="pdfUrl" class="form-label">Or add an online PDF URL</label><input id="pdfUrl" type="url" name="pdfUrl" placeholder="https://example.com/lesson.pdf" class="form-control"></div>
     <div class="mb-3"><label for="index" class="form-label">Display order <span>*</span></label><input id="index" type="number" min="1" name="index" placeholder="1" required class="form-control"></div>
     <div class="mb-3"><label for="Dis" class="form-label">Short description</label><textarea id="Dis" name="Dis" placeholder="Briefly explain what students will learn." rows="3" class="form-control"></textarea></div>
     <div class="admin-form-actions"><a href="/admin/content" class="btn admin-secondary-btn">Cancel</a><button type="submit" class="btn admin-primary-btn">Publish content</button></div>
   </form>
 </section>
 <script>
-(function(){
- const type=document.getElementById("contentType"), video=document.getElementById("videoField"), written=document.getElementById("writtenField"), link=document.getElementById("link"), content=document.getElementById("content");
- function sync(){const v=type.value;video.hidden=v==="text";written.hidden=v==="video";link.required=v==="video"||v==="mixed";content.required=v==="text"||v==="mixed";}
- type.addEventListener("change",sync);sync();
-})();
+(function(){const type=document.getElementById("contentType"),video=document.getElementById("videoField"),written=document.getElementById("writtenField"),link=document.getElementById("link"),notes=document.getElementById("content");function sync(){const v=type.value;video.hidden=v==="text"||v==="document";written.hidden=v==="video"||v==="document";link.required=v==="video"||v==="mixed"||v==="video-pdf";notes.required=v==="text"||v==="mixed"||v==="video-pdf";}type.addEventListener("change",sync);sync();})();
 </script>
