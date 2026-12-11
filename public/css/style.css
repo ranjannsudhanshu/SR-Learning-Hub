@@ -527,3 +527,40 @@ tfoot td{font-weight:bold;}
 .student-portal .f-info a{color:#52617a}
 @media(max-width:991.98px){.student-portal .student-navbar .navbar-collapse{padding:12px 0}.student-portal .student-nav-user{margin:10px 0;padding:10px 0;border:0}.student-portal .student-course-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:767.98px){.student-portal .student-container{width:min(100% - 28px,1160px);padding:23px 0 45px}.student-portal .student-welcome{min-height:230px;padding:28px 24px}.student-portal .student-welcome-art{position:absolute;right:-55px;bottom:-40px;opacity:.34;transform:scale(.8)}.student-portal .student-welcome-copy{max-width:100%}.student-portal .student-stats-row{grid-template-columns:1fr;gap:10px;margin:16px 0 32px}.student-portal .student-stat-card{padding:14px 16px}.student-portal .student-course-grid{grid-template-columns:1fr}.student-portal .student-section-heading{align-items:flex-start;flex-direction:column}.student-portal .student-video-panel,.student-portal .student-profile-form-card{padding:18px}.student-portal .student-video-footer{align-items:flex-start;flex-direction:column}.student-portal .student-profile-banner{align-items:flex-start;flex-wrap:wrap;padding:21px}.student-portal .student-account-status{margin-left:0}.student-portal .student-profile-submit .btn{width:100%}}
+
+
+/* SR Learning Hub - student sign-in */
+.student-login-page{
+  display:flex;justify-content:center;align-items:center;
+  width:100%;min-height:calc(100vh - 230px);padding:42px 16px;
+  background:radial-gradient(circle at 12% 15%,rgba(83,104,255,.10),transparent 30%),
+             radial-gradient(circle at 88% 85%,rgba(41,166,181,.09),transparent 28%);
+}
+.student-login-card{
+  width:100%;max-width:470px;padding:36px;
+  border:1px solid #e7ebf4;border-radius:22px;background:#fff;
+  box-shadow:0 22px 60px rgba(25,42,80,.10);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+.student-login-brand{display:flex;align-items:center;gap:12px;color:#17233f;font-size:1rem;font-weight:800}
+.student-login-brand small{display:block;margin-top:4px;color:#929db0;font-size:.61rem;letter-spacing:1.6px;font-weight:800}
+.student-login-mark{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#6375ff,#3448d5);color:#fff;box-shadow:0 7px 16px rgba(76,95,240,.22)}
+.student-login-heading{margin:34px 0 26px}
+.student-login-eyebrow{color:#5366ed;font-size:.67rem;font-weight:800;letter-spacing:1.7px}
+.student-login-heading h1{margin:8px 0;color:#17233f;font-size:1.85rem;font-weight:850;letter-spacing:-.7px}
+.student-login-heading p{margin:0;color:#78859d;font-size:.88rem;line-height:1.6}
+.student-login-form .form-label{margin-bottom:8px;color:#394761;font-size:.82rem;font-weight:750}
+.student-login-field{position:relative}
+.student-login-field>i{position:absolute;z-index:2;top:50%;left:15px;transform:translateY(-50%);color:#98a3b6}
+.student-login-field .form-control{min-height:49px;padding:10px 45px;border:1px solid #e0e6f0;border-radius:10px;color:#263653;font-size:.88rem;box-shadow:none}
+.student-login-field .form-control:focus{border-color:#9ba8ff;box-shadow:0 0 0 3px rgba(76,95,240,.10)}
+.student-login-toggle{position:absolute;top:50%;right:9px;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:#8491a7}
+.student-login-toggle:hover{background:#f1f3ff;color:#4c5ff0}
+.student-login-submit{width:100%;min-height:49px;margin-top:23px;border:0;border-radius:10px;background:linear-gradient(135deg,#586bff,#3d50e6);color:#fff;font-size:.88rem;font-weight:800;box-shadow:0 8px 18px rgba(70,92,245,.2);transition:transform .2s,box-shadow .2s}
+.student-login-submit:hover{transform:translateY(-1px);box-shadow:0 11px 22px rgba(70,92,245,.25)}
+.student-login-divider{display:flex;align-items:center;gap:12px;margin:25px 0 15px;color:#9aa4b6;font-size:.63rem;font-weight:800;letter-spacing:1px}
+.student-login-divider:before,.student-login-divider:after{content:"";height:1px;flex:1;background:#edf0f5}
+.student-register-link{display:flex;align-items:center;justify-content:center;min-height:45px;border:1px solid #dfe5f0;border-radius:10px;color:#465ce4;font-size:.84rem;font-weight:800;text-decoration:none}
+.student-register-link:hover{background:#f4f5ff;border-color:#cbd2ff;color:#3449d4}
+.student-login-note{margin:22px 0 0;text-align:center;color:#98a2b4;font-size:.73rem}
+@media(max-width:520px){.student-login-page{min-height:calc(100vh - 190px);padding:26px 10px}.student-login-card{padding:27px 22px;border-radius:18px}.student-login-heading{margin-top:29px}}
