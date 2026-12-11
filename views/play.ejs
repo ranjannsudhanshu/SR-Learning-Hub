@@ -2,12 +2,13 @@
 <div class="student-back-row"><a href="/"><i class="fa-solid fa-arrow-left me-2"></i>Back to my lessons</a><span>LEARNING ROOM</span></div>
 <section class="student-video-panel">
 <div class="student-video-heading"><span class="student-kicker"><%=detail.section || 'LEARNING ROOM'%></span><h1><%=detail.title%></h1><p><%=detail.Dis || "Take your time and learn at your own pace."%></p></div>
-<% if(detail.link && detail.link.startsWith('/uploads/videos/')){ %>
-<div class="student-video-frame"><video controls playsinline preload="metadata" style="width:100%;height:100%;max-height:75vh;background:#000"><source src="<%=detail.link%>">Your browser does not support this video. Please try another browser.</video></div>
+<% if(detail.link && videoMimeType){ %>
+<div class="student-video-frame"><video controls playsinline preload="metadata" style="display:block;width:100%;height:100%;max-height:75vh;background:#000"><source src="<%=detail.link%>" type="<%=videoMimeType%>">Your browser does not support this video format.</video></div>
+<p class="mt-2 text-muted small">If playback fails, the file may use an unsupported codec. MP4 encoded with H.264 video and AAC audio is recommended.</p>
 <% } else if(videoEmbedUrl){ %>
-<div class="student-video-frame"><iframe src="<%=videoEmbedUrl%>" title="<%=detail.title%>" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+<div class="student-video-frame"><iframe src="<%=videoEmbedUrl%>" title="<%=detail.title%>" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="origin" loading="lazy" allowfullscreen></iframe></div>
 <% } else if(detail.link){ %>
-<div class="student-video-frame"><video controls playsinline preload="metadata" style="width:100%;height:100%;max-height:75vh;background:#000"><source src="<%=detail.link%>">Your browser does not support this video.</video></div>
+<div class="student-lesson-description"><p>This video link is not recognized. Ask the administrator to add a YouTube/Vimeo link or MP4/WebM/OGG file.</p></div>
 <% } else { %><div class="student-lesson-description"><p>Video will be available soon.</p></div><% } %>
 <% if(detail.pdfUrl){ %><section class="student-lesson-description mt-4"><h2>Lesson PDF / Notes</h2><div class="ratio" style="--bs-aspect-ratio: 70%;"><iframe src="<%=detail.pdfUrl%>" title="PDF notes: <%=detail.title%>" style="width:100%;height:100%;border:1px solid #ddd;border-radius:12px"></iframe></div><p class="mt-3"><a class="btn btn-outline-primary" href="<%=detail.pdfUrl%>" target="_blank" rel="noopener" download><i class="fa-solid fa-download me-2"></i>Download PDF</a></p></section><% } %>
 <div class="student-video-footer"><span><i class="fa-solid fa-circle-check me-2"></i>Keep going — every lesson counts.</span><a href="/">Explore more lessons <i class="fa-solid fa-arrow-right ms-1"></i></a></div>
