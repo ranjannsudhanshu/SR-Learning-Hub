@@ -214,6 +214,17 @@ app.post("/enquiry", async (req, res) => {
     }
 });
 
+// ADMIN VIEW: STUDENT ENQUIRIES
+app.get("/admin/enquiries", isLoggedIn, isAdmin, async (req, res) => {
+    try {
+        const enquiries = await Enquiry.find().sort({ createdAt: -1 });
+        res.render("adminEnquiries.ejs", { enquiries, adminUser: req.session.admin });
+    } catch (err) {
+        console.error("Load enquiries error:", err);
+        res.status(500).send("Unable to load student enquiries.");
+    }
+});
+
 // ==============================
 // HOME PAGE
 // ==============================
