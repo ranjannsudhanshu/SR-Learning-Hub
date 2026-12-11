@@ -108,6 +108,36 @@ function isValidMobile(mob) {
     return /^\d{10}$/.test(String(mob || ""));
 }
 
+function getVideoEmbedUrl(rawUrl) {
+    try {
+        const parsed = new URL(String(rawUrl || "").trim());
+        if (!["http:", "https:"].includes(parsed.protocol)) return "";
+        const host = parsed.hostname.replace(/^www\./, "").toLowerCase();
+        let videoId = "";
+        if (host === "youtu.be") videoId = parsed.pathname.split("/").filter(Boolean)[0] || "";
+        else if (["youtube.com", "m.youtube.com", "music.youtube.com", "youtube-nocookie.com"].includes(host)) {
+            videoId = parsed.searchParams.get("v") || "";
+            if (!videoId) {
+                const match = parsed.pathname.match(/\/(?:embed|shorts|live|v)\/([A-Za-z0-9_-]{11})/);
+                videoId = match ? match[1] : "";
+            }
+        }
+        if (/^[A-Za-z0-9_-]{11}$/.test(videoId)) return "https://www.youtube.com/embed/" + videoId + "?rel=0";
+        if (host === "vimeo.com" || host === "player.vimeo.com") {
+            const match = parsed.pathname.match(/\/(?:video\/)?(\d+)/);
+            if (match) return "https://player.vimeo.com/video/" + match[1];
+        }
+    } catch (_) {}
+    return "";
+}
+
+function getVideoMimeType(rawUrl) {
+    try {
+        const pathname = new URL(String(rawUrl || ""), "http://localhost").pathname.toLowerCase();
+        return ({ ".mp4": "video/mp4", ".webm": "video/webm", ".ogg": "video/ogg", ".ogv": "video/ogg" })[path.extname(pathname)] || "";
+    } catch (_) { return ""; }
+}
+
 // ==============================
 // AUTHENTICATION MIDDLEWARE
 // ==============================
@@ -756,36 +786,18 @@ app.put("/admin/:id", isLoggedIn, isAdmin, lessonUpload.fields([{ name: "videoFi
 app.get("/admin/detail/:id", isLoggedIn, isAdmin, async (req, res) => {
     try {
         const detail = await data.findById(req.params.id);
-
-        if (!detail) {
-            return res.status(404).send("Content not found");
-        }
-
+        if (!detail) return res.status(404).send("Content not found");
         res.render("details.ejs", {
             detail,
-            videoEmbedUrl: (() => {
-                try {
-                    const u = new URL(detail.link || "");
-                    const h = u.hostname.replace(/^www\./, "").toLowerCase();
-                    const id = h === "youtu.be" ? u.pathname.split("/").filter(Boolean)[0] : u.searchParams.get("v") || (u.pathname.match(/\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})/) || [])[1];
-                    if (id && /^[A-Za-z0-9_-]{11}$/.test(id)) return "https://www.youtube-nocookie.com/embed/" + id;
-                    const vm = u.pathname.match(/\/(?:video\/)?(\d+)/);
-                    if ((h === "vimeo.com" || h === "player.vimeo.com") && vm) return "https://player.vimeo.com/video/" + vm[1];
-                } catch (_) {}
-                return "";
-            })(),
+            videoEmbedUrl: getVideoEmbedUrl(detail.link),
+            videoMimeType: getVideoMimeType(detail.link),
             adminUser: req.session.admin
         });
-
     } catch (err) {
-        console.error(err);
+        console.error("Admin content details error:", err);
         res.status(500).send("Unable to load details");
     }
 });
-
-// ==============================
-// DELETE CONTENT
-// ==============================
 
 app.delete("/admin/:id", isLoggedIn, isAdmin, async (req, res) => {
     try {
@@ -1069,40 +1081,17 @@ app.get("/play/:id", isLoggedIn, isUser, async (req, res) => {
         const detail = await data.findById(req.params.id);
         const stu = req.session.user;
         if (!detail) return res.status(404).send("Video lesson not found.");
-        let videoEmbedUrl = "";
-        const rawLink = String(detail.link || "").trim();
-        if (rawLink && !rawLink.startsWith("/uploads/videos/")) {
-            try {
-                const parsed = new URL(rawLink);
-                const host = parsed.hostname.replace(/^www\./, "").toLowerCase();
-                let videoId = "";
-                if (host === "youtu.be") videoId = parsed.pathname.split("/").filter(Boolean)[0] || "";
-                else if (["youtube.com", "m.youtube.com", "youtube-nocookie.com"].includes(host)) videoId = parsed.searchParams.get("v") || (parsed.pathname.match(/\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})/) || [])[1] || "";
-                if (/^[A-Za-z0-9_-]{11}$/.test(videoId)) videoEmbedUrl = "https://www.youtube-nocookie.com/embed/" + videoId;
-                else if (host === "vimeo.com" || host === "player.vimeo.com") {
-                    const match = parsed.pathname.match(/\/(?:video\/)?(\d+)/);
-                    if (match) videoEmbedUrl = "https://player.vimeo.com/video/" + match[1];
-                }
-            } catch (_urlError) { videoEmbedUrl = ""; }
-        }
-        res.render("play.ejs", { detail, stu, videoEmbedUrl });
+        res.render("play.ejs", {
+            detail,
+            stu,
+            videoEmbedUrl: getVideoEmbedUrl(detail.link),
+            videoMimeType: getVideoMimeType(detail.link)
+        });
     } catch (err) {
         console.error("Play lesson error:", err);
         res.status(500).send("Unable to load video lesson");
     }
 });
-
-// ==============================
-// STUDENT PROFILE
-
-
-// ==============================
-// STUDENT PROFILE
-
-
-// ==============================
-// STUDENT PROFILE
-// ==============================
 
 app.get("/Profile/:username", isLoggedIn, isUser, async (req, res) => {
     try {
