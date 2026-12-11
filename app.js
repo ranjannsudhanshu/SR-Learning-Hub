@@ -416,6 +416,13 @@ app.post("/admin/add-student", isLoggedIn, isAdmin, async (req, res) => {
             );
         }
 
+        if (String(pass).length < 8) {
+            return res.status(400).render("adminAddStudent.ejs", {
+                errorMsg: "Password must be at least 8 characters long.",
+                adminUser: req.session.admin
+            });
+        }
+
         const hashedPassword = await bcrypt.hash(pass, 12);
 
         const nstudent = new user({
@@ -762,6 +769,12 @@ app.post("/admin/user/request/:id", isLoggedIn, isAdmin, async (req, res) => {
         if (!isValidMobile(mob)) {
             return res.status(400).send(
                 "Enter a valid 10-digit mobile number"
+            );
+        }
+
+        if (String(pass).length < 8) {
+            return res.status(400).send(
+                "Temporary password must be at least 8 characters long."
             );
         }
 
