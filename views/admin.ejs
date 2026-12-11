@@ -1,55 +1,63 @@
-<%layout("/layout/adminBoiler.ejs")%>
-   <nav> <h4>Admin:- <%=adminUser.name%></h4> </nav>
-<div class="row row-cols-lg-3 row-cols-md-2 row-cols-sl-1 adminDash">
-    <div class="card" style="width: 18rem;">
-    <div class="card-body">
-    <h5 class="card-title">Total Active Admins</h5>
-    <h6 class="card-subtitle mb-2 text-body-secondary"><%=noAdm%></h6>
-    
-    <a href="/admin/alluser" class="card-link">All Admins</a>
-    <b>||</b>
-    <a href="/admin/add-student" class="card-link">Add Admin</a>
+<section class="admin-page-heading">
+    <div>
+        <span class="admin-eyebrow">OVERVIEW</span>
+        <h1>Welcome back, <%=adminUser.name%></h1>
+        <p>Manage students, learning content and registration requests from one place.</p>
     </div>
-    
-    </div>
-    <div class="card" style="width: 18rem;">
-    <div class="card-body">
-    <h5 class="card-title">Total Students</h5>
-    <h6 class="card-subtitle mb-2 text-body-secondary"><%=nouser%></h6>
-    
-    <a href="/admin/alluser" class="card-link">All Students</a>
-    <b>||</b>
-    <a href="/admin/add-student" class="card-link">Add Student</a>
-    </div>
-    </div>
+    <a href="/admin/add-student" class="btn admin-primary-btn"><i class="fa-solid fa-user-plus me-2"></i>Add Student</a>
+</section>
 
-    <div class="card" style="width: 18rem;">
-    <div class="card-body">
-    <h5 class="card-title">Total Videos</h5>
-    <h6 class="card-subtitle mb-2 text-body-secondary"><%=noData%></h6>
-    
-    <a href="/admin/content" class="card-link">All Videos</a>
-    <b>||</b>
-    <a href="/admin/add-vid" class="card-link">Add Video</a>
+<section class="admin-stat-grid" aria-label="Platform statistics">
+    <article class="admin-stat-card">
+        <div class="admin-stat-icon stat-indigo"><i class="fa-solid fa-user-graduate"></i></div>
+        <div class="admin-stat-label">Total Students</div>
+        <div class="admin-stat-value"><%=nouser%></div>
+        <a href="/admin/alluser" class="admin-stat-link">View students <i class="fa-solid fa-arrow-right"></i></a>
+    </article>
+    <article class="admin-stat-card">
+        <div class="admin-stat-icon stat-cyan"><i class="fa-solid fa-play"></i></div>
+        <div class="admin-stat-label">Learning Content</div>
+        <div class="admin-stat-value"><%=noData%></div>
+        <a href="/admin/content" class="admin-stat-link">Manage content <i class="fa-solid fa-arrow-right"></i></a>
+    </article>
+    <article class="admin-stat-card">
+        <div class="admin-stat-icon stat-amber"><i class="fa-regular fa-clipboard"></i></div>
+        <div class="admin-stat-label">Pending Requests</div>
+        <div class="admin-stat-value"><%=reqNo%></div>
+        <a href="/admin/user/request" class="admin-stat-link">Review requests <i class="fa-solid fa-arrow-right"></i></a>
+    </article>
+    <article class="admin-stat-card">
+        <div class="admin-stat-icon stat-green"><i class="fa-solid fa-user-shield"></i></div>
+        <div class="admin-stat-label">Admin Accounts</div>
+        <div class="admin-stat-value"><%=noAdm%></div>
+        <span class="admin-stat-note">Registered administrators</span>
+    </article>
+</section>
+
+<section class="admin-quick-section">
+    <div class="admin-section-heading">
+        <div><span class="admin-eyebrow">QUICK ACTIONS</span><h2>What would you like to do?</h2></div>
     </div>
+    <div class="admin-action-grid">
+        <a href="/admin/add-student" class="admin-action-card">
+            <span class="admin-action-icon"><i class="fa-solid fa-user-plus"></i></span>
+            <span><strong>Add a student</strong><small>Create a student account and login credentials.</small></span>
+            <i class="fa-solid fa-arrow-up-right-from-square action-arrow"></i>
+        </a>
+        <a href="/admin/alluser" class="admin-action-card">
+            <span class="admin-action-icon"><i class="fa-solid fa-users"></i></span>
+            <span><strong>Manage students</strong><small>View student profiles and manage records.</small></span>
+            <i class="fa-solid fa-arrow-up-right-from-square action-arrow"></i>
+        </a>
+        <a href="/admin/add-vid" class="admin-action-card">
+            <span class="admin-action-icon"><i class="fa-solid fa-circle-plus"></i></span>
+            <span><strong>Add learning content</strong><small>Publish a new lesson or learning video.</small></span>
+            <i class="fa-solid fa-arrow-up-right-from-square action-arrow"></i>
+        </a>
+        <a href="/admin/user/request" class="admin-action-card">
+            <span class="admin-action-icon"><i class="fa-solid fa-inbox"></i></span>
+            <span><strong>Review requests</strong><small>Check new student registration requests.</small></span>
+            <i class="fa-solid fa-arrow-up-right-from-square action-arrow"></i>
+        </a>
     </div>
-    
-
-    <div class="card" style="width: 18rem;">
-    <div class="card-body">
-    <h5 class="card-title">Approve Request</h5>
-    <h6 class="card-subtitle mb-2 text-body-secondary"><%=reqNo%></h6>
-    
-    <a href="/admin/user/request" class="card-link">Request List</a>
-
-    </div>
-    </div>
-        
-                    
-        
-        
-
-</div>
-
-
-   
+</section>
