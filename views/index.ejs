@@ -1,21 +1,49 @@
 <%layout("/layout/studentLoginBoiler.ejs")%>
-    <h2>Welcome <%=student.name%></h2>
-    <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sl-1">
-        <%for(let tit of allData){%>
-            <a href="/play/<%=tit.id%>">
-        <div class="card" style="width: 18rem;">
-  <img src="https://play-lh.googleusercontent.com/di6Z4oj41mSVJAgW755G4Ng25YGgGOoxcWdVnpjzlnzQ1htfy6-6I4gW3QDh_KDZGGLV" class="card-img-top" alt="C++">
-  <div class="card-body">
-    <h5 class="card-title"><%=tit.title%></h5>
-    
-    
+
+<section class="student-welcome">
+  <div class="student-welcome-copy">
+    <span class="student-kicker"><i class="fa-solid fa-sparkles me-2"></i>YOUR LEARNING SPACE</span>
+    <h1>Welcome back, <%=student.name%>!</h1>
+    <p>Keep learning, explore your lessons, and make progress one step at a time.</p>
+    <a href="#learning-library" class="btn student-welcome-btn">Explore lessons <i class="fa-solid fa-arrow-down ms-2"></i></a>
   </div>
-</div>
-</a>
-<%}%>
-</div>
+  <div class="student-welcome-art" aria-hidden="true">
+    <div class="student-art-orbit orbit-one"></div><div class="student-art-orbit orbit-two"></div>
+    <div class="student-art-book"><i class="fa-solid fa-book-open"></i></div>
+    <span class="student-art-star star-one">✦</span><span class="student-art-star star-two">✧</span>
+  </div>
+</section>
 
+<section class="student-stats-row">
+  <article class="student-stat-card"><span class="student-stat-icon"><i class="fa-solid fa-book-open"></i></span><div><small>Available lessons</small><strong><%=allData.length%></strong></div></article>
+  <article class="student-stat-card"><span class="student-stat-icon stat-icon-green"><i class="fa-solid fa-user-graduate"></i></span><div><small>Your account</small><strong>Active</strong></div></article>
+  <article class="student-stat-card"><span class="student-stat-icon stat-icon-orange"><i class="fa-solid fa-bolt"></i></span><div><small>Learning mode</small><strong>Self-paced</strong></div></article>
+</section>
 
-    
-    
-    
+<section class="student-library-section" id="learning-library">
+  <div class="student-section-heading">
+    <div><span class="student-kicker">LEARN SOMETHING NEW</span><h2>Your learning library</h2><p>Choose a lesson below and continue your learning journey.</p></div>
+    <span class="student-library-count"><i class="fa-solid fa-layer-group me-2"></i><%=allData.length%> lessons</span>
+  </div>
+  <% if (!allData.length) { %>
+    <div class="student-empty-library"><span><i class="fa-solid fa-book-open"></i></span><h3>Your lessons will appear here</h3><p>There are no lessons published yet. Please check back soon.</p></div>
+  <% } else { %>
+    <div class="student-course-grid">
+      <% allData.forEach((lesson,index)=>{ %>
+        <a class="student-course-card" href="/play/<%=lesson._id%>">
+          <div class="student-course-cover cover-<%=index%4%>">
+            <span class="student-course-number">LESSON <%=String(index+1).padStart(2,"0")%></span>
+            <span class="student-course-symbol"><i class="fa-solid <%=index%4===0?'fa-code':index%4===1?'fa-laptop-code':index%4===2?'fa-lightbulb':'fa-graduation-cap'%>"></i></span>
+            <span class="student-course-play"><i class="fa-solid fa-play"></i></span>
+          </div>
+          <div class="student-course-body">
+            <span class="student-course-label">LEARNING RESOURCE</span>
+            <h3><%=lesson.title%></h3>
+            <p><%=lesson.Dis ? String(lesson.Dis).slice(0,115) : "Open this lesson to view the learning material."%><%=lesson.Dis && String(lesson.Dis).length>115?"…":""%></p>
+            <span class="student-course-link">Start learning <i class="fa-solid fa-arrow-right"></i></span>
+          </div>
+        </a>
+      <% }) %>
+    </div>
+  <% } %>
+</section>
