@@ -4,362 +4,979 @@ require("dotenv").config();
 const express = require("express");
 const app = express();
 const port = process.env.PORT || 5000;
+
 const mongoose = require("mongoose");
-const data = require("./modles/data.js"); // Check for typo: "modles" → "models" if needed
+const bcrypt = require("bcryptjs");
+
+const data = require("./modles/data.js");
 const user = require("./modles/user.js");
 const admin = require("./modles/admin.js");
-const idRequest = require("./modles/request.js")
+const idRequest = require("./modles/request.js");
+
 const path = require("path");
 const methodOverride = require("method-override");
-const { availableMemory } = require("process");
 const session = require("express-session");
 const engine = require("ejs-mate");
-app.engine("ejs",engine);
-app.use(express.static(path.join(__dirname,"/public")))
 
-app.use(session({
-  secret: process.env.SESSION_SECRET,
-  resave: false,
-  saveUninitialized: false
-}));
+// ==============================
+// EJS CONFIGURATION
+// ==============================
 
+app.engine("ejs", engine);
+app.set("view engine", "ejs");
+app.set("views", path.join(__dirname, "views"));
+
+// ==============================
+// MIDDLEWARE
+// ==============================
+
+app.use(express.static(path.join(__dirname, "public")));
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+
+app.use((req, res, next) => {
+    console.log("REQUEST:", req.method, req.url);
+    next();
+});
 
 app.use(methodOverride("_method"));
 
-app.set("view engine", "ejs");
-app.set("views", path.join(__dirname, "views"));
-app.use(express.static(path.join(__dirname,"public")))
+app.use(
+    session({
+        name: "srlearning.sid",
+        secret: process.env.SESSION_SECRET,
+        resave: false,
+        saveUninitialized: false,
+        cookie: {
+            httpOnly: true,
+            sameSite: "lax",
+            secure: process.env.NODE_ENV === "production",
+            maxAge: 1000 * 60 * 60 * 24
+        }
+    })
+);
 
-app.use(express.urlencoded({ extended: true }));
+// ==============================
+// HELPER FUNCTIONS
+// ==============================
 
-// ✅ Connect to MongoDB
-main().catch(err => console.log(err));
+function isBcryptHash(password) {
+    return /^\$2[aby]\$/.test(password || "");
+}
+
+function safeStudent(student) {
+    const studentData = student.toObject
+        ? student.toObject()
+        : { ...student };
+
+    delete studentData.pass;
+
+    return studentData;
+}
+
+function isValidMobile(mob) {
+    return /^\d{10}$/.test(String(mob || ""));
+}
+
+// ==============================
+// AUTHENTICATION MIDDLEWARE
+// ==============================
 
 function isLoggedIn(req, res, next) {
-  if (req.session.isLoggedIn) {
-    return next();
-  }
-  res.redirect("/"); // or /admin if you want
+    if (req.session && req.session.isLoggedIn) {
+        return next();
+    }
+
+    if (req.path.startsWith("/admin")) {
+        return res.redirect("/admin");
+    }
+
+    return res.redirect("/");
 }
 
 function isAdmin(req, res, next) {
-  if (req.session.role === "admin") {
-    return next();
-  }
-  res.send("Access denied: Admins only");
+    if (
+        req.session &&
+        req.session.isLoggedIn &&
+        req.session.role === "admin"
+    ) {
+        return next();
+    }
+
+    return res.status(403).send("Access denied: Admins only");
 }
 
 function isUser(req, res, next) {
-  if (req.session.role === "user") {
-    return next();
-  }
-  res.send("Access denied: Users only");
+    if (
+        req.session &&
+        req.session.isLoggedIn &&
+        req.session.role === "user"
+    ) {
+        return next();
+    }
+
+    return res.status(403).send("Access denied: Users only");
 }
 
+// ==============================
+// DATABASE CONNECTION
+// ==============================
 
 async function main() {
-  if (!process.env.MONGODB_URI) {
-    throw new Error("MONGODB_URI is missing. Configure it in your .env file.");
-  }
-  await mongoose.connect(process.env.MONGODB_URI);
-  console.log("MongoDB connected");
+    if (!process.env.MONGODB_URI) {
+        throw new Error("MONGODB_URI is missing in .env");
+    }
+
+    if (!process.env.SESSION_SECRET) {
+        throw new Error("SESSION_SECRET is missing in .env");
+    }
+
+    await mongoose.connect(process.env.MONGODB_URI);
+
+    console.log("MongoDB connected successfully");
 }
 
-// ✅ Start the server
-app.listen(port, () => {
-  console.log(`Server running on http://localhost:${port}`);
-});
+// ==============================
+// HOME PAGE
+// ==============================
 
-// ✅ Home route
 app.get("/", async (req, res) => {
-  if (!req.session.isLoggedIn || req.session.role !== "user") {
-    return res.render("userlogin.ejs");
-  }
+    try {
+        if (
+            !req.session.isLoggedIn ||
+            req.session.role !== "user"
+        ) {
+            return res.render("userlogin.ejs");
+        }
 
-  const allData = await data.find().sort({ index: 1 });
-  const student = req.session.user; // ✅ get student from session
-  const stu = req.session.user;
+        const allData = await data.find().sort({ index: 1 });
+        const student = req.session.user;
 
-  res.render("index.ejs", { allData, student ,stu }); // ✅ pass student to EJS
+        res.render("index.ejs", {
+            allData,
+            student,
+            stu: student
+        });
+
+    } catch (err) {
+        console.error("Home page error:", err);
+        res.status(500).send("Unable to load home page");
+    }
 });
+
+// ==============================
+// STUDENT LOGIN
+// ==============================
 
 app.post("/", async (req, res) => {
-  const { username, pass } = req.body;
-  const student = await user.findOne({ username, pass });
+    try {
+        const username = req.body.username?.trim();
+        const pass = req.body.pass;
 
-  if (student) {
-    req.session.isLoggedIn = true;
-    req.session.role = "user";
-    req.session.user = student;
-    const stu = req.session.user;
+        if (!username || !pass) {
+            return res.status(400).send(
+                "Username and password are required"
+            );
+        }
 
-    const allData = await data.find().sort({ index: 1 });
-    res.render("index.ejs", { allData, student,stu });
-  } else {
-    res.send("Invalid credentials");
-  }
-});
+        const student = await user.findOne({ username });
 
+        if (!student) {
+            return res.status(401).send("Invalid credentials");
+        }
 
-// ✅ Admin page route
-app.get("/admin", async (req, res) => {
-  if (!req.session.isLoggedIn) {
-    return res.render("loginAdmin.ejs");
-  }
+        let passwordValid = false;
 
-  const adminUser = req.session.admin;
+        if (isBcryptHash(student.pass)) {
+            passwordValid = await bcrypt.compare(
+                pass,
+                student.pass
+            );
+        } else {
+            // Support old plain-text student passwords
+            passwordValid = pass === student.pass;
 
-  const allData = await data.find().sort({ index: 1 });
-  const adm = await admin.find();
-  const use = await user.find();
+            // Upgrade old password after successful login
+            if (passwordValid) {
+                student.pass = await bcrypt.hash(pass, 12);
+                await student.save();
+            }
+        }
 
-  const noData = await data.countDocuments();
-  const noAdm = await admin.countDocuments();
-  const nouser = await user.countDocuments();
-  let reqNo = await idRequest.countDocuments();
+        if (!passwordValid) {
+            return res.status(401).send("Invalid credentials");
+        }
 
-  res.render("admin.ejs", {
-    allData,
-    adminUser,
-    adm,
-    use,
-    noData,
-    noAdm,
-    nouser,
-    reqNo
-  });
-});
+        // Do not store password in session
+        const studentSession = safeStudent(student);
 
+        // Preserve Mongoose ID virtual for existing views
+        studentSession.id = student.id;
 
-// POST /admin/login - for logging in
-app.post("/admin", async (req, res) => {
-  const { username, pass } = req.body;
-  const adminUser = await admin.findOne({ username, pass });
+        req.session.regenerate((err) => {
+            if (err) {
+                console.error("Student session error:", err);
+                return res.status(500).send("Login session failed");
+            }
 
-  if (adminUser) {
-    req.session.isLoggedIn = true;
-    req.session.admin = adminUser; // ✅ store in session
-    req.session.role = "admin"
-    const noData = await data.countDocuments();
-    const noAdm = await admin.countDocuments();
-    const nouser = await user.countDocuments();
-    let reqNo = await idRequest.countDocuments();
+            req.session.isLoggedIn = true;
+            req.session.role = "user";
+            req.session.user = studentSession;
 
-    res.render("admin.ejs", { noData, adminUser, noAdm, nouser,reqNo }); // ✅ pass here too
-  } else {
-    res.send("Invalid credentials");
-  }
-});
+            req.session.save(async (saveErr) => {
+                if (saveErr) {
+                    console.error("Student session save error:", saveErr);
+                    return res.status(500).send("Login failed");
+                }
 
-app.get("/admin/content",isLoggedIn,isAdmin,async (req,res)=>{
-  const allData = await data.find().sort({ index: 1 });
-  const adminUser = req.session.admin;
-  res.render("content.ejs", { allData,adminUser });
-  
-})
+                try {
+                    const allData = await data.find().sort({ index: 1 });
 
-app.get("/admin/add-student",isLoggedIn,isAdmin,(req,res)=>{
-    const adminUser = req.session.admin;
-    res.render("adminAddStudent.ejs",{adminUser})
-})
-app.post("/admin/add-student",isLoggedIn,isAdmin,async(req,res)=>{
-  try {
-    const nstudent = new user(req.body);
-    await nstudent.save();
-    res.redirect("/admin");
-  } catch (err) {
-    if (err.code === 11000) {
-      const errorMsg = "❌ Username already exists!";
-      const adminUser = req.session.admin;
-      return res.render("adminAddStudent.ejs", { errorMsg, adminUser });
-    } else {
-      res.send("Something went wrong: " + err.message);
+                    return res.render("index.ejs", {
+                        allData,
+                        student: studentSession,
+                        stu: studentSession
+                    });
+
+                } catch (error) {
+                    console.error(error);
+                    return res.status(500).send(
+                        "Unable to load dashboard"
+                    );
+                }
+            });
+        });
+
+    } catch (err) {
+        console.error("Student login error:", err);
+        res.status(500).send("Student login failed");
     }
-  }
-})
+});
 
-app.get("/admin/alluser",isLoggedIn,isAdmin,async (req,res)=>{
-  const adminUser = req.session.admin;
-    let stu = await user.find();
-    res.render("alluser.ejs",{stu,adminUser})
-})
-app.get("/admin/add-vid",isLoggedIn,isAdmin,(req,res)=>{
-  const adminUser = req.session.admin;
-    res.render("add.ejs",{adminUser})
-})
-app.post("/admin/content",isLoggedIn,isAdmin,async(req,res)=>{
-  let nvideo = await new data(req.body);
-  nvideo.save();
-  res.redirect("/admin/content")
-})
+// ==============================
+// ADMIN LOGIN PAGE
+// ==============================
 
-app.get("/admin/edit/:id",isLoggedIn,isAdmin,async(req,res)=>{
-    const adminUser = req.session.admin;
-    let id = req.params.id;
-    let tdata = await data.findById(id);
-    res.render("edit.ejs",{tdata,adminUser});
-})
-app.put("/admin/:id",isLoggedIn, isAdmin,async(req,res)=>{
-    let {id} = req.params;
-    let edit = req.body;
-    await data.findByIdAndUpdate(id, edit);
-    res.redirect("/admin/content")
+app.get("/admin", async (req, res) => {
+    try {
+        if (
+            !req.session.isLoggedIn ||
+            req.session.role !== "admin"
+        ) {
+            return res.render("loginAdmin.ejs");
+        }
 
-})
-app.get("/admin/detail/:id",isLoggedIn,isAdmin,async (req,res)=>{
-    const adminUser = req.session.admin;
-    let id = req.params.id;
-    let detail = await data.findById(id);
-    res.render("details.ejs",{detail,adminUser});
-})
+        const adminUser = req.session.admin;
 
-app.delete("/admin/:id",isLoggedIn,isAdmin, async(req,res)=>{
-    let {id} = req.params;
-    
-    await data.findByIdAndDelete(id);
-    res.redirect("/admin")
+        if (!adminUser) {
+            return req.session.destroy(() => {
+                res.redirect("/admin");
+            });
+        }
 
-})
+        const allData = await data.find().sort({ index: 1 });
+        const adm = await admin.find();
+        const use = await user.find().select("-pass");
+
+        const noData = await data.countDocuments();
+        const noAdm = await admin.countDocuments();
+        const nouser = await user.countDocuments();
+        const reqNo = await idRequest.countDocuments();
+
+        return res.render("admin.ejs", {
+            allData,
+            adminUser,
+            adm,
+            use,
+            noData,
+            noAdm,
+            nouser,
+            reqNo
+        });
+
+    } catch (err) {
+        console.error("Admin dashboard error:", err);
+        res.status(500).send("Unable to load admin dashboard");
+    }
+});
+
+// ==============================
+// ADMIN LOGIN
+// ==============================
+
+app.post("/admin", async (req, res) => {
+    try {
+        const username = req.body?.username?.trim();
+        const pass = req.body?.pass;
+
+        if (!username || !pass) {
+            return res.status(400).send(
+                "Username and password are required"
+            );
+        }
+
+        const adminUser = await admin.findOne({ username });
+
+        if (!adminUser) {
+            return res.status(401).send("Invalid credentials");
+        }
+
+        const passwordValid = await bcrypt.compare(
+            pass,
+            adminUser.pass
+        );
+
+        if (!passwordValid) {
+            return res.status(401).send("Invalid credentials");
+        }
+
+        req.session.regenerate((err) => {
+            if (err) {
+                console.error("Session regeneration error:", err);
+                return res.status(500).send(
+                    "Unable to create login session"
+                );
+            }
+
+            req.session.isLoggedIn = true;
+            req.session.role = "admin";
+
+            req.session.admin = {
+                _id: adminUser._id,
+                name: adminUser.name,
+                username: adminUser.username,
+                email: adminUser.email,
+                mob: adminUser.mob
+            };
+
+            req.session.save((saveErr) => {
+                if (saveErr) {
+                    console.error("Session save error:", saveErr);
+                    return res.status(500).send(
+                        "Unable to save login session"
+                    );
+                }
+
+                return res.redirect("/admin");
+            });
+        });
+
+    } catch (err) {
+        console.error("Admin login error:", err);
+        res.status(500).send(
+            "Admin login failed. Please try again."
+        );
+    }
+});
+
+// ==============================
+// ADMIN CONTENT PAGE
+// ==============================
+
+app.get("/admin/content", isLoggedIn, isAdmin, async (req, res) => {
+    try {
+        const allData = await data.find().sort({ index: 1 });
+
+        res.render("content.ejs", {
+            allData,
+            adminUser: req.session.admin
+        });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).send("Unable to load content");
+    }
+});
+
+// ==============================
+// ADD STUDENT PAGE
+// ==============================
+
+app.get("/admin/add-student", isLoggedIn, isAdmin, (req, res) => {
+    res.render("adminAddStudent.ejs", {
+        adminUser: req.session.admin
+    });
+});
+
+// ==============================
+// ADD STUDENT
+// ==============================
+
+app.post("/admin/add-student", isLoggedIn, isAdmin, async (req, res) => {
+    try {
+        const { username, name, mob, email, pass } = req.body;
+
+        if (!username || !name || !mob || !email || !pass) {
+            return res.status(400).send("All fields are required");
+        }
+
+        if (!isValidMobile(mob)) {
+            return res.status(400).send(
+                "Enter a valid 10-digit mobile number"
+            );
+        }
+
+        const hashedPassword = await bcrypt.hash(pass, 12);
+
+        const nstudent = new user({
+            username: username.trim(),
+            name: name.trim(),
+            mob: Number(mob),
+            email: email.trim().toLowerCase(),
+            pass: hashedPassword
+        });
+
+        await nstudent.save();
+
+        res.redirect("/admin/alluser");
+
+    } catch (err) {
+        if (err.code === 11000) {
+            return res.status(409).render("adminAddStudent.ejs", {
+                errorMsg: "Username already exists!",
+                adminUser: req.session.admin
+            });
+        }
+
+        console.error("Add student error:", err);
+        res.status(500).send("Unable to add student");
+    }
+});
+
+// ==============================
+// ALL STUDENTS
+// ==============================
+
+app.get("/admin/alluser", isLoggedIn, isAdmin, async (req, res) => {
+    try {
+        const stu = await user.find()
+            .select("-pass")
+            .sort({ name: 1 });
+
+        res.render("alluser.ejs", {
+            stu,
+            adminUser: req.session.admin
+        });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).send("Unable to load students");
+    }
+});
+
+// ==============================
+// ADD VIDEO PAGE
+// ==============================
+
+app.get("/admin/add-vid", isLoggedIn, isAdmin, (req, res) => {
+    res.render("add.ejs", {
+        adminUser: req.session.admin
+    });
+});
+
+// ==============================
+// ADD VIDEO / CONTENT
+// ==============================
+
+app.post("/admin/content", isLoggedIn, isAdmin, async (req, res) => {
+    try {
+        const nvideo = new data(req.body);
+
+        await nvideo.save();
+
+        res.redirect("/admin/content");
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).send("Unable to save content");
+    }
+});
+
+// ==============================
+// EDIT CONTENT PAGE
+// ==============================
+
+app.get("/admin/edit/:id", isLoggedIn, isAdmin, async (req, res) => {
+    try {
+        const tdata = await data.findById(req.params.id);
+
+        if (!tdata) {
+            return res.status(404).send("Content not found");
+        }
+
+        res.render("edit.ejs", {
+            tdata,
+            adminUser: req.session.admin
+        });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).send("Unable to load content");
+    }
+});
+
+// ==============================
+// UPDATE CONTENT
+// ==============================
+
+app.put("/admin/:id", isLoggedIn, isAdmin, async (req, res) => {
+    try {
+        await data.findByIdAndUpdate(
+            req.params.id,
+            req.body,
+            { runValidators: true }
+        );
+
+        res.redirect("/admin/content");
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).send("Unable to update content");
+    }
+});
+
+// ==============================
+// CONTENT DETAILS
+// ==============================
+
+app.get("/admin/detail/:id", isLoggedIn, isAdmin, async (req, res) => {
+    try {
+        const detail = await data.findById(req.params.id);
+
+        if (!detail) {
+            return res.status(404).send("Content not found");
+        }
+
+        res.render("details.ejs", {
+            detail,
+            adminUser: req.session.admin
+        });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).send("Unable to load details");
+    }
+});
+
+// ==============================
+// DELETE CONTENT
+// ==============================
+
+app.delete("/admin/:id", isLoggedIn, isAdmin, async (req, res) => {
+    try {
+        await data.findByIdAndDelete(req.params.id);
+
+        res.redirect("/admin/content");
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).send("Unable to delete content");
+    }
+});
+
+// ==============================
+// STUDENT DETAILS FOR ADMIN
+// ==============================
+
 app.get("/user/details/:id", isLoggedIn, isAdmin, async (req, res) => {
-  let { id } = req.params;
-  const adminUser = req.session.admin;
-  let student = await user.findById(id);
-  res.render("userdetails.ejs", { student , adminUser});
+    try {
+        const student = await user.findById(req.params.id)
+            .select("-pass");
+
+        if (!student) {
+            return res.status(404).send("Student not found");
+        }
+
+        res.render("userdetails.ejs", {
+            student,
+            adminUser: req.session.admin
+        });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).send("Unable to load student details");
+    }
 });
-app.delete("/admin/alluser/:id", isLoggedIn,isAdmin, async (req, res) => {
-  let { id } = req.params;
-  
-  await user.findByIdAndDelete(id);
-  res.redirect("/admin/alluser");
+
+// ==============================
+// DELETE STUDENT
+// ==============================
+
+app.delete("/admin/alluser/:id", isLoggedIn, isAdmin, async (req, res) => {
+    try {
+        const deletedStudent = await user.findByIdAndDelete(
+            req.params.id
+        );
+
+        if (!deletedStudent) {
+            return res.status(404).send("Student not found");
+        }
+
+        res.redirect("/admin/alluser");
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).send("Unable to delete student");
+    }
 });
+
+// ==============================
+// ADMIN PROFILE
+// ==============================
+
 app.get("/admin/Profile/:username", isLoggedIn, isAdmin, async (req, res) => {
-  let username = req.params.username;
-    const sessionUser = req.session.admin;
-  if (sessionUser.username !== username) {
-    return res.status(403).send("Unauthorized access ❌");
-  }
+    try {
+        const username = req.params.username;
+        const sessionUser = req.session.admin;
 
-  const profile = await admin.findOne({ username });
+        if (!sessionUser || sessionUser.username !== username) {
+            return res.status(403).send("Unauthorized access");
+        }
 
-  if (!profile) {
-    return res.send("Admin not found");
-  }
+        const profile = await admin.findOne({ username });
 
-  const adminUser = req.session.admin;
-  res.render("adminProfile.ejs", { profile, adminUser });
+        if (!profile) {
+            return res.status(404).send("Admin not found");
+        }
+
+        res.render("adminProfile.ejs", {
+            profile,
+            adminUser: sessionUser
+        });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).send("Unable to load admin profile");
+    }
 });
+
+// ==============================
+// UPDATE ADMIN PROFILE
+// ==============================
 
 app.put("/admin/Profile/:username", isLoggedIn, isAdmin, async (req, res) => {
-  const oldUsername = req.params.username;
-  const newData = req.body;
+    try {
+        const oldUsername = req.params.username;
 
-  const updatedAdmin = await admin.findOneAndUpdate(
-    { username: oldUsername },
-    newData,
-    { new: true } // return updated document
-  );
+        const newData = {
+            name: req.body.name,
+            email: req.body.email,
+            mob: req.body.mob,
+            username: req.body.username
+        };
 
-  // ✅ update session with new admin data
-  req.session.admin = updatedAdmin;
+        const updatedAdmin = await admin.findOneAndUpdate(
+            { username: oldUsername },
+            newData,
+            {
+                returnDocument: "after",
+                runValidators: true
+            }
+        );
 
-  // ✅ redirect using updated username (if username changed)
-  res.redirect(`/admin/Profile/${updatedAdmin.username}`);
-});
-app.get("/admin/user/request",isAdmin,isLoggedIn,async (req,res)=>{
-  let request = await idRequest.find();
-  const adminUser = req.session.admin;
-  res.render("idRequest.ejs",{request,adminUser})
-})
-app.get("/admin/user/request/:id",isAdmin,isLoggedIn,async (req,res)=>{
-  let id=req.params.id;
-  let profile = await idRequest.findById(id);
- 
-  const adminUser = req.session.admin;
-  res.render("reqDetail.ejs",{profile,adminUser})
-})
-app.post("/admin/user/request/:id",isAdmin,isLoggedIn,async (req,res)=>{
-  
-  let nuser = await new user(req.body)
-  nuser.save();
-  await idRequest.findByIdAndDelete(req.params.id);
-  res.redirect("/admin/user/request")
-})
-app.get("/register",async (req,res)=>{
+        if (!updatedAdmin) {
+            return res.status(404).send("Admin not found");
+        }
 
-  
+        req.session.admin = {
+            _id: updatedAdmin._id,
+            name: updatedAdmin.name,
+            username: updatedAdmin.username,
+            email: updatedAdmin.email,
+            mob: updatedAdmin.mob
+        };
 
-  res.render("registerStu.ejs")
-})
-app.post("/register",async (req,res)=>{
+        req.session.save((err) => {
+            if (err) {
+                console.error(err);
+                return res.status(500).send("Session update failed");
+            }
 
-  try {
-    const newReq = await new idRequest(req.body);
-    await newReq.save();
-    res.redirect("/");
-  } catch (err) {
-    if (err.code === 11000) {
-      const errorMsg = "❌ Username already exists!";
-      
-      return res.render("registerStu.ejs", { errorMsg });
-    } else {
-      res.send("Something went wrong: " + err.message);
+            res.redirect(`/admin/Profile/${updatedAdmin.username}`);
+        });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).send("Unable to update admin profile");
     }
-  }
+});
 
+// ==============================
+// USER REQUESTS
+// ==============================
 
-  
-})
+app.get("/admin/user/request", isLoggedIn, isAdmin, async (req, res) => {
+    try {
+        const request = await idRequest.find();
 
+        res.render("idRequest.ejs", {
+            request,
+            adminUser: req.session.admin
+        });
 
+    } catch (err) {
+        console.error(err);
+        res.status(500).send("Unable to load requests");
+    }
+});
 
-app.get("/play/:id",isLoggedIn, isUser,async (req,res)=>{
-    let id = req.params.id;
-    const stu = req.session.user;
-    let detail = await data.findById(id);
-    res.render("play.ejs",{detail, stu});
-})
+app.get("/admin/user/request/:id", isLoggedIn, isAdmin, async (req, res) => {
+    try {
+        const profile = await idRequest.findById(req.params.id);
+
+        if (!profile) {
+            return res.status(404).send("Request not found");
+        }
+
+        res.render("reqDetail.ejs", {
+            profile,
+            adminUser: req.session.admin
+        });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).send("Unable to load request");
+    }
+});
+
+// ==============================
+// APPROVE STUDENT REQUEST
+// ==============================
+
+app.post("/admin/user/request/:id", isLoggedIn, isAdmin, async (req, res) => {
+    try {
+        const request = await idRequest.findById(req.params.id);
+
+        if (!request) {
+            return res.status(404).send("Student request not found");
+        }
+
+        const { username, name, mob, email, pass } = req.body;
+
+        if (!username || !name || !mob || !email || !pass) {
+            return res.status(400).send(
+                "All student fields are required"
+            );
+        }
+
+        if (!isValidMobile(mob)) {
+            return res.status(400).send(
+                "Enter a valid 10-digit mobile number"
+            );
+        }
+
+        const hashedPassword = await bcrypt.hash(pass, 12);
+
+        const nuser = new user({
+            username: username.trim(),
+            name: name.trim(),
+            mob: Number(mob),
+            email: email.trim().toLowerCase(),
+            pass: hashedPassword
+        });
+
+        await nuser.save();
+        await idRequest.findByIdAndDelete(req.params.id);
+
+        res.redirect("/admin/user/request");
+
+    } catch (err) {
+        if (err.code === 11000) {
+            return res.status(409).send("Username already exists");
+        }
+
+        console.error("Approve student error:", err);
+        res.status(500).send("Unable to approve request");
+    }
+});
+
+// ==============================
+// STUDENT REGISTRATION PAGE
+// ==============================
+
+app.get("/register", (req, res) => {
+    res.render("registerStu.ejs");
+});
+
+// ==============================
+// STUDENT REGISTRATION REQUEST
+// ==============================
+
+app.post("/register", async (req, res) => {
+    try {
+        const newReq = new idRequest(req.body);
+
+        await newReq.save();
+
+        res.redirect("/");
+
+    } catch (err) {
+        if (err.code === 11000) {
+            return res.render("registerStu.ejs", {
+                errorMsg: "Username already exists!"
+            });
+        }
+
+        console.error(err);
+        res.status(500).send("Something went wrong");
+    }
+});
+
+// ==============================
+// PLAY VIDEO
+// ==============================
+
+app.get("/play/:id", isLoggedIn, isUser, async (req, res) => {
+    try {
+        const detail = await data.findById(req.params.id);
+        const stu = req.session.user;
+
+        if (!detail) {
+            return res.status(404).send("Content not found");
+        }
+
+        res.render("play.ejs", {
+            detail,
+            stu
+        });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).send("Unable to load video");
+    }
+});
+
+// ==============================
+// STUDENT PROFILE
+// ==============================
 
 app.get("/Profile/:username", isLoggedIn, isUser, async (req, res) => {
-  let username = req.params.username;
-  const sessionUser = req.session.user;
-  if (sessionUser.username !== username) {
-    return res.status(403).send("Unauthorized access ❌");
-  }
-  const profile = await user.findOne({ username });
+    try {
+        const username = req.params.username;
+        const sessionUser = req.session.user;
 
-  if (!profile) {
-    return res.send("Student not found");
-  }
+        if (!sessionUser || sessionUser.username !== username) {
+            return res.status(403).send("Unauthorized access");
+        }
 
-  const stu = req.session.user;
-  res.render("studentProfile.ejs", { profile, stu });
+        const profile = await user.findOne({ username })
+            .select("-pass");
+
+        if (!profile) {
+            return res.status(404).send("Student not found");
+        }
+
+        res.render("studentProfile.ejs", {
+            profile,
+            stu: sessionUser
+        });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).send("Unable to load student profile");
+    }
 });
 
+// ==============================
+// UPDATE STUDENT PROFILE
+// ==============================
 
 app.put("/Profile/:username", isLoggedIn, isUser, async (req, res) => {
-  const oldUsername = req.params.username;
-  const newData = req.body;
+    try {
+        const oldUsername = req.params.username;
+        const sessionUser = req.session.user;
 
-  const updatedUser = await user.findOneAndUpdate(
-    { username: oldUsername },
-    newData,
-    { new: true } // return updated document
-  );
+        if (!sessionUser || sessionUser.username !== oldUsername) {
+            return res.status(403).send("Unauthorized access");
+        }
 
-  // ✅ update session with new admin data
-  req.session.user = updatedUser;
+        const newData = {
+            name: req.body.name,
+            email: req.body.email,
+            mob: req.body.mob,
+            username: req.body.username
+        };
 
-  // ✅ redirect using updated username (if username changed)
-  res.redirect(`/Profile/${updatedUser.username}`);
+        const updatedUser = await user.findOneAndUpdate(
+            { username: oldUsername },
+            newData,
+            {
+                returnDocument: "after",
+                runValidators: true
+            }
+        );
+
+        if (!updatedUser) {
+            return res.status(404).send("Student not found");
+        }
+
+        // Remove password before saving updated session
+        const updatedSession = safeStudent(updatedUser);
+        updatedSession.id = updatedUser.id;
+
+        req.session.user = updatedSession;
+
+        req.session.save((err) => {
+            if (err) {
+                console.error(err);
+                return res.status(500).send("Session update failed");
+            }
+
+            res.redirect(`/Profile/${updatedUser.username}`);
+        });
+
+    } catch (err) {
+        console.error(err);
+        res.status(500).send("Unable to update profile");
+    }
 });
+
+// ==============================
+// STUDENT LOGOUT
+// ==============================
+
 app.get("/logout", (req, res) => {
-  req.session.destroy(() => {
-    res.redirect("/"); // or to login page
-  });
-});
-app.get("/admin/logout", (req, res) => {
-  req.session.destroy(() => {
-    res.redirect("/admin"); // or to login page
-  });
+    req.session.destroy((err) => {
+        if (err) {
+            console.error(err);
+            return res.status(500).send("Logout failed");
+        }
+
+        res.clearCookie("srlearning.sid");
+        res.redirect("/");
+    });
 });
 
+// ==============================
+// ADMIN LOGOUT
+// ==============================
+
+app.get("/admin/logout", (req, res) => {
+    req.session.destroy((err) => {
+        if (err) {
+            console.error(err);
+            return res.status(500).send("Logout failed");
+        }
+
+        res.clearCookie("srlearning.sid");
+        res.redirect("/admin");
+    });
+});
+
+// ==============================
+// START APPLICATION
+// ==============================
+
+main()
+    .then(() => {
+        app.listen(port, () => {
+            console.log("----------------------------------");
+            console.log("SR Learning Hub started");
+            console.log(`URL: http://localhost:${port}`);
+            console.log("----------------------------------");
+        });
+    })
+    .catch((err) => {
+        console.error("Application startup failed:", err);
+        process.exit(1);
+    });

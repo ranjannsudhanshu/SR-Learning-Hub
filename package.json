@@ -11,13 +11,14 @@
     "dev": "node --watch app.js"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^16.4.5",
     "ejs": "^3.1.10",
     "ejs-mate": "^4.0.0",
     "express": "^5.1.0",
     "express-session": "^1.18.1",
     "method-override": "^3.0.0",
-    "mongoose": "^8.16.2",
-    "path": "^0.12.7",
-    "dotenv": "^16.4.5"
+    "mongoose": "^9.13.4",
+    "path": "^0.12.7"
   }
 }
